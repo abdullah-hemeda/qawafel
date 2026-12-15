@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 export function RevealObserver() {
   const path = usePathname();
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.is-in), .stitch:not(.is-in)'));
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.is-in), .stitch:not(.is-in), .split:not(.is-in)'));
     if (!('IntersectionObserver' in window)) {
       els.forEach((e) => e.classList.add('is-in'));
       return;

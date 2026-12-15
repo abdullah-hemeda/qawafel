@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Photo } from '@/components/ui';
-import { useCart } from '@/lib/cart';
-import { bySlug } from '@/lib/catalog';
+import { lineInfo } from '@/components/CartDrawer';
+import { linePrice, useCart } from '@/lib/cart';
 import { money, num, type Locale } from '@/lib/i18n';
+import { FREE_SHIPPING_FROM, GOVS, shippingFor, waLink } from '@/lib/shipping';
 
-const GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الشرقية', 'الدقهلية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'مطروح', 'شمال سيناء', 'جنوب سيناء'];
 const toLatin = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s|-/g, '');
 
 export function Checkout({ locale }: { locale: Locale }) {
@@ -19,6 +19,8 @@ export function Checkout({ locale }: { locale: Locale }) {
   const [gov, setGov] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const ship = shippingFor(gov, subtotal);
+  const total = subtotal + (ship?.fee ?? 0);
 
   if (lines.length === 0)
     return (
@@ -43,9 +45,21 @@ export function Checkout({ locale }: { locale: Locale }) {
       return;
     }
     setBusy(true);
-    // TODO(backend): send order to the store (WhatsApp/email/dashboard) — pending client decision.
+    // Until there is an order backend, the order is sent to the store on WhatsApp.
     const id = `QW-${Date.now().toString().slice(-5)}`;
-    localStorage.setItem('qawafel.lastOrder', JSON.stringify({ id, pay, gov, count, at: Date.now() }));
+    const msg = [
+      `طلب جديد ${id}`,
+      ...lines.map((l) => `- ${lineInfo(l, 'ar').name} (${lineInfo(l, 'ar').sub}) × ${l.qty} = ${linePrice(l) * l.qty} ج.م`),
+      `المنتجات: ${subtotal} ج.م`,
+      `الشحن: ${ship?.fee ?? 0} ج.م`,
+      `الإجمالي: ${total} ج.م`,
+      `الاسم: ${f.get('name')}`,
+      `الموبايل: ${toLatin(String(f.get('phone')))}`,
+      `العنوان: ${gov}، ${f.get('area') ?? ''}، ${f.get('address')}${f.get('landmark') ? `، ${f.get('landmark')}` : ''}`,
+      `الدفع: ${pay === 'cod' ? 'عند الاستلام' : 'إنستاباي'}`,
+    ].join('\n');
+    localStorage.setItem('qawafel.lastOrder', JSON.stringify({ id, pay, gov, count, total, at: Date.now() }));
+    window.open(waLink(msg), '_blank', 'noopener');
     clear();
     router.push(`/${locale}/checkout/done`);
   };
@@ -72,15 +86,15 @@ export function Checkout({ locale }: { locale: Locale }) {
           {field('gov', ar ? 'المحافظة' : 'Governorate', (
             <select id="gov" className="input" value={gov} onChange={(e) => setGov(e.target.value)} aria-invalid={!!errors.gov}>
               <option value="">{ar ? 'اختار المحافظة' : 'Choose…'}</option>
-              {GOVS.map((g) => <option key={g}>{g}</option>)}
+              {GOVS.map((g) => <option key={g.ar} value={g.ar}>{g[locale]}</option>)}
             </select>
           ))}
           {field('area', ar ? 'المنطقة / الحي' : 'Area', <input id="area" name="area" className="input" placeholder={ar ? 'مثلًا: مدينة نصر' : 'e.g. Nasr City'} />)}
           {field('address', ar ? 'العنوان بالتفصيل' : 'Street address', <input id="address" name="address" className="input" autoComplete="street-address" placeholder={ar ? 'الشارع، رقم العمارة، الدور، الشقة' : 'Street, building, floor, flat'} aria-invalid={!!errors.address} />)}
           {field('landmark', ar ? 'علامة مميزة (اختياري)' : 'Landmark (optional)', <input id="landmark" name="landmark" className="input" />)}
           <div className="row co-ship">
-            <span>{gov ? (ar ? `الشحن لـ${gov}  |  [٢–٤] أيام` : `Delivery to ${gov} · [2–4] days`) : ar ? 'الشحن: هيتحسب لما تختار المحافظة' : 'Delivery: choose a governorate'}</span>
-            <strong>{gov ? money(null, locale) : '—'}</strong>
+            <span>{ship ? (ar ? `بيوصل في ${num(ship.days[0], locale)} لـ ${num(ship.days[1], locale)} أيام` : `Arrives in ${ship.days[0]} to ${ship.days[1]} days`) : ar ? 'اختار المحافظة وهنقولك الشحن بكام' : 'Choose a governorate to see delivery'}</span>
+            <strong>{ship ? (ship.fee ? money(ship.fee, locale) : ar ? 'مجاني' : 'Free') : ''}</strong>
           </div>
         </fieldset>
         <fieldset className="co-sec">
@@ -98,24 +112,25 @@ export function Checkout({ locale }: { locale: Locale }) {
         <h2 className="h2">{ar ? `طلبك (${num(count, locale)})` : `Your order (${count})`}</h2>
         <ul className="stack" style={{ gap: 12, listStyle: 'none', margin: 0, padding: 0 }}>
           {lines.map((l) => {
-            const p = bySlug(l.slug);
+            const info = lineInfo(l, locale);
             return (
               <li key={l.key} className="row" style={{ gap: 12, justifyContent: 'space-between' }}>
-                <span className="row" style={{ gap: 12 }}>
-                  <Photo name={p?.image ?? 'guide-tea'} alt="" style={{ width: 56, height: 56, borderRadius: 14 }} sizes="56px" />
-                  <span className="stack"><strong style={{ fontSize: 15 }}>{l.box ? (ar ? `صندوق ${num(l.box.size, locale)} علب` : `Box of ${l.box.size}`) : p?.name[locale]}</strong><span className="caption">× {num(l.qty, locale)}</span></span>
+                <span className="row" style={{ gap: 12, minWidth: 0 }}>
+                  <Photo name={info.image} alt="" style={{ width: 56, height: 56, borderRadius: 14, flex: 'none' }} sizes="56px" />
+                  <span className="stack" style={{ minWidth: 0 }}><strong style={{ fontSize: 15 }}>{info.name}</strong><span className="caption">{info.sub}  ×  {num(l.qty, locale)}</span></span>
                 </span>
-                <span className="price" style={{ fontSize: 15 }}>{money(p?.price[l.size] ?? null, locale)}</span>
+                <span className="price" style={{ fontSize: 15 }}>{money(linePrice(l) * l.qty, locale)}</span>
               </li>
             );
           })}
         </ul>
         <hr style={{ border: 0, borderTop: '1px solid var(--line)', width: '100%' }} />
         <div className="row" style={{ justifyContent: 'space-between' }}><span>{ar ? 'المنتجات' : 'Items'}</span><span>{money(subtotal, locale)}</span></div>
-        <div className="row" style={{ justifyContent: 'space-between' }}><span>{ar ? 'الشحن' : 'Delivery'}</span><span>{money(null, locale)}</span></div>
-        <div className="row" style={{ justifyContent: 'space-between', fontWeight: 600, fontSize: 19 }}><span>{ar ? 'الإجمالي' : 'Total'}</span><span className="price">{money(null, locale)}</span></div>
+        <div className="row" style={{ justifyContent: 'space-between' }}><span>{ar ? 'الشحن' : 'Delivery'}</span><span>{ship ? (ship.fee ? money(ship.fee, locale) : ar ? 'مجاني' : 'Free') : ar ? 'اختار المحافظة' : 'Choose governorate'}</span></div>
+        {subtotal < FREE_SHIPPING_FROM && <span className="caption">{ar ? `الشحن مجاني للطلبات فوق ${money(FREE_SHIPPING_FROM, locale)}` : `Free delivery over ${money(FREE_SHIPPING_FROM, locale)}`}</span>}
+        <div className="row" style={{ justifyContent: 'space-between', fontWeight: 600, fontSize: 19 }}><span>{ar ? 'الإجمالي' : 'Total'}</span><span className="price">{money(total, locale)}</span></div>
         <button className="btn btn--primary btn--l btn--block" disabled={busy}>{ar ? 'أكّد الطلب' : 'Place order'}</button>
-        <span className="caption" style={{ textAlign: 'center' }}>{ar ? 'مش محتاج تعمل حساب. هنبعتلك تأكيد على واتساب.' : 'No account needed. We confirm on WhatsApp.'}</span>
+        <span className="caption" style={{ textAlign: 'center' }}>{ar ? 'مش محتاج تعمل حساب. الطلب هيتبعت لنا على واتساب ونأكده معاك.' : 'No account needed. Your order is sent to us on WhatsApp and we confirm it with you.'}</span>
       </aside>
     </form>
   );

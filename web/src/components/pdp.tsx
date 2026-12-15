@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/lib/cart';
 import { inCategory, type Product } from '@/lib/catalog';
 import { money, num, t, type Locale } from '@/lib/i18n';
+import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { Photo } from './ui';
 
 const GUIDE: Record<Product['category'], string> = { dates: 'guide-basket', honey: 'guide-tea', oil: 'guide-pour-oil' };
@@ -45,8 +46,10 @@ export function Buy({ p, locale }: { p: Product; locale: Locale }) {
     return () => io.disconnect();
   }, []);
   const price = p.price[size];
-  const total = price == null ? null : price * qty;
+  const total = price * qty;
   const cta = `${d.add}  |  ${money(total, locale)}`;
+  // saving per gram against the smallest size
+  const save = (i: number) => Math.round((1 - p.price[p.sizes[i].id] / p.sizes[i].grams / (p.price[p.sizes[0].id] / p.sizes[0].grams)) * 100);
   const sizeSub = (i: number) => (ar ? ['للتجربة', 'الأكثر طلبًا', 'وفّر في سعر الكيلو'][i] : ['To try', 'Most popular', 'Best value per kg'][i]);
 
   return (
@@ -64,7 +67,7 @@ export function Buy({ p, locale }: { p: Product; locale: Locale }) {
       <div className="stack" style={{ gap: 12 }} role="radiogroup" aria-labelledby="size">
         {p.sizes.map((s, i) => (
           <div key={s.id} className="stack">
-            {i === p.sizes.length - 1 && p.sizes.length > 2 && <span className="badge badge--accent size-tag">{ar ? 'شحن مجاني' : 'Free delivery'}</span>}
+            {save(i) >= 5 && <span className="badge badge--accent size-tag">{ar ? `وفّر ${num(save(i), locale)}٪` : `Save ${save(i)}%`}</span>}
             <button className="size-card" role="radio" aria-checked={size === s.id} onClick={() => setSize(s.id)}>
               <span className="row" style={{ gap: 14 }}>
                 <Photo name={p.image} alt="" sizes="52px" />
@@ -95,7 +98,7 @@ export function Buy({ p, locale }: { p: Product; locale: Locale }) {
         <button className="btn btn--primary btn--l" style={{ flex: 1 }} onClick={() => add(p.slug, size, qty)}>{cta}</button>
       </div>
       <p className="caption" style={{ textAlign: 'center', margin: 0 }}>
-        {ar ? 'الدفع عند الاستلام  |  بيوصل في [٢–٤] أيام لكل المحافظات' : 'Cash on delivery  |  Delivered in [2–4] days across Egypt'}
+        {ar ? `الدفع عند الاستلام  |  بيوصل في يوم لـ ٦ أيام  |  شحن مجاني فوق ${money(FREE_SHIPPING_FROM, locale)}` : `Cash on delivery  |  1 to 6 days  |  Free delivery over ${money(FREE_SHIPPING_FROM, locale)}`}
       </p>
 
       <div className={`sticky-atc ${showSticky ? 'is-on' : ''}`} aria-hidden={!showSticky} inert={!showSticky}>

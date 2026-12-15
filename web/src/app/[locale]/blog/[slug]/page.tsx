@@ -28,7 +28,7 @@ export default async function Article({ params }: { params: Promise<{ locale: Lo
       <header className="stack" style={{ gap: 14 }}>
         <nav className="caption"><Link href={`/${locale}/blog`}>{ar ? 'المدونة' : 'Journal'}</Link> / {post.cat[locale]}</nav>
         <h1 className="display-l">{post.title[locale]}</h1>
-        <p className="caption">{ar ? `الدليل  |  ${num(post.minutes, locale)} دقايق قراية` : `The guide · ${post.minutes} min read`}</p>
+        <p className="caption">{ar ? `الدليل  |  ${num(post.minutes, locale)} دقايق قراية` : `The guide  |  ${post.minutes} min read`}</p>
       </header>
       <Photo name={post.image} alt="" className="article__img" priority sizes="(max-width: 1100px) 92vw, 1100px" />
       <div className="article__body">
@@ -40,17 +40,17 @@ export default async function Article({ params }: { params: Promise<{ locale: Lo
           {post.toc[locale].map((h, i) => (
             <section key={h} id={`s${i}`}>
               <h2 className="h2">{h}</h2>
-              <p>{ar ? '[نص المقال هيتكتب مع العميل. الفقرة هنا بتوضّح شكل القراية: سطور مريحة، وخط واضح، ومسافات كفاية.]' : '[Article copy pending — this paragraph shows the reading rhythm.]'}</p>
+              <p>{post.body[locale][i]}</p>
               {i === 0 && (
                 <aside className="tip">
                   <Photo name="guide-basket" alt="" className="tip__img" sizes="64px" />
-                  <div><strong style={{ color: 'var(--rust)' }}>{ar ? 'نصيحة الدليل' : "Guide's tip"}</strong><p style={{ margin: 0 }}>{ar ? '[نصيحة قصيرة بصوت الدليل]' : '[A short tip in the guide’s voice]'}</p></div>
+                  <div><strong style={{ color: 'var(--rust)' }}>{ar ? 'نصيحة الدليل' : "Guide's tip"}</strong><p style={{ margin: 0 }}>{post.tip[locale]}</p></div>
                 </aside>
               )}
               {i === 1 && (
                 <div className="inline-product">
                   <Photo name={prod.image} alt="" sizes="88px" />
-                  <div className="stack" style={{ flex: 1 }}><strong>{prod.name[locale]}</strong><span className="caption">{prod.origin[locale] ?? '[—]'}  |  {money(prod.price[prod.sizes[1]?.id ?? prod.sizes[0].id], locale)}</span></div>
+                  <div className="stack" style={{ flex: 1 }}><strong>{prod.name[locale]}</strong><span className="caption">{prod.taste[locale]}  |  {money(prod.price[prod.sizes[1]?.id ?? prod.sizes[0].id], locale)}</span></div>
                   <AddInline slug={prod.slug} size={prod.sizes[Math.min(1, prod.sizes.length - 1)].id} label={ar ? 'أضف للسلة' : 'Add to cart'} />
                 </div>
               )}

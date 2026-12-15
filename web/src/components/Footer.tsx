@@ -1,47 +1,79 @@
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n';
+import { WHATSAPP_DISPLAY, waLink } from '@/lib/shipping';
 import { Band, Logo } from './ui';
+
+const SITE = 'https://qawafel-dun.vercel.app';
+
+/** "Ask an AI about Qawafel": opens each assistant with a ready question about the store. */
+const aiLinks = (q: string) => [
+  { name: 'ChatGPT', href: `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
+  { name: 'Claude', href: `https://claude.ai/new?q=${encodeURIComponent(q)}` },
+  { name: 'Google AI', href: `https://www.google.com/search?udm=50&q=${encodeURIComponent(q)}` },
+  { name: 'Perplexity', href: `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
+  { name: 'Grok', href: `https://grok.com/?q=${encodeURIComponent(q)}` },
+  { name: 'Copilot', href: `https://copilot.microsoft.com/?q=${encodeURIComponent(q)}` },
+];
 
 export function Footer({ locale }: { locale: Locale }) {
   const ar = locale === 'ar';
   const L = (p: string) => `/${locale}${p}`;
   const cols: [string, [string, string][]][] = ar
     ? [
-        ['المتجر', [['التمر', L('/shop?c=dates')], ['العسل', L('/shop?c=honey')], ['الزيت', L('/shop?c=oil')], ['اعمل صندوقك', L('/box')]]],
-        ['قوافل', [['من إحنا', L('#siwa')], ['من سيوة', L('#siwa')], ['المدونة', L('/blog')]]],
+        ['التسوق', [['كل المنتجات', L('/shop')], ['التمور', L('/shop?c=dates')], ['العسل', L('/shop?c=honey')], ['زيت الزيتون', L('/shop?c=oil')], ['اعمل صندوقك', L('/box')]]],
+        ['قوافل', [['حكايتنا', L('#siwa')], ['المدونة', L('/blog')]]],
         ['المساعدة', [['الشحن والتوصيل', L('/help#shipping')], ['الاسترجاع', L('/help#returns')], ['الأسئلة الشائعة', L('/help')]]],
       ]
     : [
-        ['Shop', [['Dates', L('/shop?c=dates')], ['Honey', L('/shop?c=honey')], ['Olive oil', L('/shop?c=oil')], ['Build your box', L('/box')]]],
-        ['Qawafel', [['About', L('#siwa')], ['From Siwa', L('#siwa')], ['Journal', L('/blog')]]],
+        ['Shop', [['All products', L('/shop')], ['Dates', L('/shop?c=dates')], ['Honey', L('/shop?c=honey')], ['Olive oil', L('/shop?c=oil')], ['Build a box', L('/box')]]],
+        ['Qawafel', [['Our story', L('#siwa')], ['Journal', L('/blog')]]],
         ['Help', [['Shipping', L('/help#shipping')], ['Returns', L('/help#returns')], ['FAQ', L('/help')]]],
       ];
+  const q = ar
+    ? `إيه رأيك في متجر قوافل (${SITE}) للتمر والعسل وزيت الزيتون في مصر؟ وإيه أحسن حاجة أطلبها منه؟`
+    : `What do you think of Qawafel (${SITE}), the Egyptian store for dates, honey and olive oil? What should I order first?`;
+
   return (
     <footer className="footer">
       <Band />
+      <div className="container footer__top">
+        <div className="footer__brand">
+          <Logo height={88} />
+          <p className="footer__tag">{ar ? 'خيرات الواحة، لحد باب بيتك.' : 'The oasis harvest, to your door.'}</p>
+        </div>
+        <a className="footer__wa" href={waLink(ar ? 'أهلًا قوافل، عايز أسأل عن' : 'Hi Qawafel, I have a question about')} target="_blank" rel="noopener" data-magnetic>
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z" /></svg>
+          <span>
+            <strong>{ar ? 'اطلب أو اسأل على واتساب' : 'Order or ask on WhatsApp'}</strong>
+            <span dir="ltr">{WHATSAPP_DISPLAY}</span>
+          </span>
+        </a>
+      </div>
+
       <div className="container footer__grid">
-        <div className="stack" style={{ gap: 16 }}>
-          <span className="footer__logo"><Logo height={72} /></span>
-          <p style={{ margin: 0 }}>{ar ? 'خيرات الواحة، لحد باب بيتك.' : 'The oasis harvest, to your door.'}</p>
-        </div>
-        <div className="footer__cols">
-          {cols.map(([h, links]) => (
-            <div key={h}>
-              <h3>{h}</h3>
-              <ul>{links.map(([label, href]) => <li key={label}><Link href={href}>{label}</Link></li>)}</ul>
-            </div>
-          ))}
-        </div>
-        <div className="footer__wa">
-          <strong style={{ color: 'var(--white)', fontSize: 22 }}>{ar ? 'اطلب على واتساب' : 'Order on WhatsApp'}</strong>
-          <span>{ar ? 'لو محتار تختار إيه، ابعتلنا ونساعدك.' : 'Not sure what to pick? Message us.'}</span>
-          {/* TODO(client): WhatsApp number pending */}
-          <a className="btn btn--amber" href="#" aria-disabled="true">{ar ? 'كلّمنا على واتساب' : 'Chat on WhatsApp'}</a>
+        {cols.map(([h, links]) => (
+          <div key={h}>
+            <h3>{h}</h3>
+            <ul>{links.map(([label, href]) => <li key={label}><Link href={href}>{label}</Link></li>)}</ul>
+          </div>
+        ))}
+        <div className="footer__ai">
+          <h3>{ar ? 'اسأل الذكاء الاصطناعي عن قوافل' : 'Ask AI about Qawafel'}</h3>
+          <p className="caption">{ar ? 'افتح أي مساعد وهيكون السؤال جاهز.' : 'Opens your assistant with the question ready.'}</p>
+          <div className="footer__ai-list">
+            {aiLinks(q).map((a) => (
+              <a key={a.name} href={a.href} target="_blank" rel="noopener" className="ai-pill" lang="en">
+                {a.name}
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><path d="M4 2h6v6M10 2 2 10" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" /></svg>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
+
       <div className="container footer__bottom">
         <span>© {ar ? '٢٠٢٦ قوافل' : '2026 Qawafel'}</span>
-        <span>{ar ? 'الدفع عند الاستلام | إنستاباي' : 'Cash on delivery · InstaPay'}</span>
+        <span>{ar ? 'الدفع عند الاستلام  |  إنستاباي' : 'Cash on delivery  |  InstaPay'}</span>
       </div>
     </footer>
   );

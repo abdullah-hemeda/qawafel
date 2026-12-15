@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Buy, Gallery } from '@/components/pdp';
 import { ProductCard } from '@/components/ProductCard';
-import { Band, SpecBar } from '@/components/ui';
-import { categories, products, bySlug } from '@/lib/catalog';
-import { locales, type Locale } from '@/lib/i18n';
+import { Band, SpecBar, WhyIcon } from '@/components/ui';
+import { bySlug, categories, fromPrice, products } from '@/lib/catalog';
+import { locales, money, type Locale } from '@/lib/i18n';
 
 export const generateStaticParams = () => locales.flatMap((locale) => products.map((p) => ({ locale, slug: p.slug })));
 
@@ -22,13 +22,14 @@ export default async function PDP({ params }: { params: Promise<{ locale: Locale
   const ar = locale === 'ar';
   const cat = categories.find((c) => c.id === p.category)!;
   const def = p.sizes[Math.min(1, p.sizes.length - 1)];
-  const pairs = products.filter((x) => x.category !== p.category).slice(0, 2).concat(products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 2));
-  const why = ar
-    ? [['✋', 'متختار بالإيد', 'بنفرز بنفسنا قبل ما تتعبى.'], ['☀', 'من الموسم', 'من حصاد السنة دي، مش من مخزن قديم.'], ['◇', 'متغلف بعناية', 'علبة محكمة بشريط زخرفة سيوة.'], ['❄', 'بيعيش معاك', '[مدة الحفظ] في مكان بارد وناشف.']]
-    : [['✋', 'Hand-picked', 'We sort it ourselves before packing.'], ['☀', 'This season', "From this year's harvest."], ['◇', 'Packed with care', 'Sealed box with a Siwan band.'], ['❄', 'Keeps well', '[Shelf life] in a cool, dry place.']];
+  // pair with the bestsellers of the other two categories, then two siblings
+  const pairs = products.filter((x) => x.category !== p.category && x.best).slice(0, 2).concat(products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 2));
+  const why: [string, string, string][] = ar
+    ? [['hand', 'متختار بالإيد', 'بنفرز بنفسنا قبل ما يتعبى.'], ['sun', 'من الموسم', 'من حصاد السنة دي، مش من مخزن قديم.'], ['box', 'متغلف بعناية', 'علبة محكمة بشريط من زخرفة سيوة.'], ['leaf', 'بيعيش معاك', p.category === 'oil' ? 'سنة ونص في مكان ضلمة وبارد.' : p.category === 'honey' ? 'سنتين وأكتر بعيد عن الشمس.' : '٦ شهور في التلاجة، وسنة في الفريزر.']]
+    : [['hand', 'Hand-picked', 'We sort it ourselves before packing.'], ['sun', 'This season', "From this year's harvest, not old stock."], ['box', 'Packed with care', 'Sealed with a band of Siwan pattern.'], ['leaf', 'Keeps well', p.category === 'oil' ? '18 months somewhere dark and cool.' : p.category === 'honey' ? 'Two years and more, out of the sun.' : '6 months in the fridge, a year in the freezer.']];
   const acc = ar
-    ? [['القيمة الغذائية', '[جدول القيمة الغذائية لكل ١٠٠ جم ولكل حصة، بعد ما توصلنا البيانات.]'], ['الأصل والحصاد', `من ${p.origin.ar ?? '[المصدر]'}. [تفاصيل المزرعة والموسم.]`], ['طريقة الحفظ', '[طريقة الحفظ ومدته.]'], ['الشحن والاسترجاع', '[سياسة الشحن والاسترجاع.]']]
-    : [['Nutrition', '[Per 100 g and per serving — pending data.]'], ['Origin & harvest', `From ${p.origin.en ?? '[origin]'}. [Farm and season details.]`], ['Storage', '[How to store and for how long.]'], ['Shipping & returns', '[Policy pending.]']];
+    ? [['عن المنتج', `${p.taste.ar}. ${p.desc.ar}`], ['الأصل', p.origin.ar ? `من ${p.origin.ar}. بنشتري من نفس المزارع والمناحل كل موسم.` : 'من مناحل بنتعامل معاها كل موسم، وبنعرف أصحابها.'], ['الشحن والاسترجاع', 'بنوصل لكل المحافظات في يوم لـ ٦ أيام. لو فيه مشكلة في الطلب، ابعتلنا صورة على واتساب خلال ٤٨ ساعة ونبدّله.']]
+    : [['About', `${p.taste.en}. ${p.desc.en}`], ['Origin', p.origin.en ? `From ${p.origin.en}. We buy from the same farms and apiaries every season.` : 'From apiaries we work with every season and know by name.'], ['Delivery & returns', 'We deliver across Egypt in 1 to 6 days. If anything is wrong, send us a photo on WhatsApp within 48 hours and we will replace it.']];
 
   return (
     <div className="pdp-page">
@@ -49,11 +50,11 @@ export default async function PDP({ params }: { params: Promise<{ locale: Locale
             <SpecBar
               items={[
                 { label: ar ? 'الوزن' : 'Weight', value: def.label[locale], color: 'var(--caramel)' },
-                { label: ar ? 'الأصل' : 'Origin', value: p.origin[locale] ?? (ar ? '[المصدر]' : '[origin]'), color: 'var(--green)' },
-                { label: ar ? 'الموسم' : 'Season', value: ar ? '[٢٠٢٦]' : '[2026]', color: 'var(--rust)' },
+                { label: ar ? 'يبدأ من' : 'From', value: money(fromPrice(p), locale), color: 'var(--green)' },
+                { label: ar ? 'الموسم' : 'Season', value: ar ? '٢٠٢٦' : '2026', color: 'var(--rust)' },
               ]}
             />
-            <p className="body-l">{ar ? '[وصف المنتج: الطعم والقوام وإزاي يتاكل — هيتكتب مع بياناتك.]' : '[Product description — pending client data.]'}</p>
+            <p className="body-l"><strong style={{ color: 'var(--ink)' }}>{p.taste[locale]}.</strong> {p.desc[locale]}</p>
             <Buy p={p} locale={locale} />
           </div>
         </div>
@@ -62,7 +63,7 @@ export default async function PDP({ params }: { params: Promise<{ locale: Locale
           <h2 className="h1" style={{ marginBlockEnd: 24 }}>{ar ? 'ليه هتحبه' : "Why you'll love it"}</h2>
           <div className="why">
             {why.map(([i, h, d]) => (
-              <div key={h} className="reveal"><span style={{ fontSize: 26, color: 'var(--caramel)' }} aria-hidden>{i}</span><h3>{h}</h3><p>{d}</p></div>
+              <div key={h} className="reveal"><WhyIcon name={i} /><h3>{h}</h3><p>{d}</p></div>
             ))}
           </div>
           <div className="accordion" style={{ marginBlockStart: 24 }}>

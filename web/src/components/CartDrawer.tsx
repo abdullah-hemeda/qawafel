@@ -2,13 +2,24 @@
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { useCart } from '@/lib/cart';
+import { linePrice, useCart, type Line } from '@/lib/cart';
 import { bySlug } from '@/lib/catalog';
 import { money, num, type Locale } from '@/lib/i18n';
+import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { Photo } from './ui';
 
+export function lineInfo(l: Line, locale: Locale) {
+  const ar = locale === 'ar';
+  const p = bySlug(l.slug);
+  if (l.box) {
+    const kinds = Object.keys(l.box.items).map((s) => bySlug(s)?.name[locale]).filter(Boolean);
+    return { name: ar ? `صندوق ${num(l.box.size, locale)} علب` : `Box of ${l.box.size}`, sub: kinds.slice(0, 3).join(ar ? '، ' : ', ') + (kinds.length > 3 ? (ar ? ' وغيرهم' : ' and more') : ''), image: 'guide-tea' };
+  }
+  return { name: p?.name[locale] ?? l.slug, sub: p?.sizes.find((s) => s.id === l.size)?.label[locale] ?? '', image: p?.image ?? 'dates' };
+}
+
 export function CartDrawer({ locale }: { locale: Locale }) {
-  const { open, setOpen, lines, setQty, subtotal, count } = useCart();
+  const { open, setOpen, lines, setQty, remove, subtotal, count } = useCart();
   const ar = locale === 'ar';
   const panel = useRef<HTMLDivElement>(null);
 
@@ -24,21 +35,24 @@ export function CartDrawer({ locale }: { locale: Locale }) {
     };
   }, [open, setOpen]);
 
-  if (!open) return null;
+  const left = Math.max(0, FREE_SHIPPING_FROM - subtotal);
   return (
-    <>
+    <div className={`cart ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open}>
       <div className="scrim" onClick={() => setOpen(false)} />
-      <div className="drawer" role="dialog" aria-modal="true" aria-label={ar ? 'السلة' : 'Cart'} ref={panel} tabIndex={-1}>
+      <div className="drawer" role="dialog" aria-modal="true" aria-label={ar ? 'السلة' : 'Cart'} ref={panel} tabIndex={-1} data-lenis-prevent>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <h2 className="h2">{ar ? `سلتك (${num(count, locale)})` : `Your cart (${count})`}</h2>
-          <button className="btn btn--ghost" onClick={() => setOpen(false)} aria-label={ar ? 'اقفل' : 'Close'}>✕</button>
+          <button className="btn btn--ghost" onClick={() => setOpen(false)} aria-label={ar ? 'اقفل' : 'Close'}>
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden><path d="M5 5l12 12M17 5 5 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
         </div>
 
-        {/* TODO(client): free-shipping threshold pending — progress shown as design placeholder */}
-        <div style={{ background: 'var(--sand)', borderRadius: 18, padding: 14 }} className="stack">
-          <span style={{ fontSize: 14, fontWeight: 500 }}>{ar ? 'فاضلك — ج.م وتاخد شحن مجاني' : 'EGP — more for free delivery'}</span>
-          <div className="progress" style={{ marginBlockStart: 8 }}><span style={{ width: `${Math.min(100, count * 20)}%` }} /></div>
-        </div>
+        {lines.length > 0 && (
+          <div className="ship-meter">
+            <span>{left > 0 ? (ar ? <>ضيف بـ <strong>{money(left, locale)}</strong> وخد الشحن مجاني</> : <>Add <strong>{money(left, locale)}</strong> for free delivery</>) : ar ? 'الشحن عليك مجاني' : 'Your delivery is free'}</span>
+            <div className="progress"><span style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100)}%` }} /></div>
+          </div>
+        )}
 
         {lines.length === 0 ? (
           <div className="stack" style={{ gap: 16, alignItems: 'center', textAlign: 'center', paddingBlock: 32 }}>
@@ -47,26 +61,27 @@ export function CartDrawer({ locale }: { locale: Locale }) {
             <Link href={`/${locale}/shop`} className="btn btn--primary" onClick={() => setOpen(false)}>{ar ? 'تسوّق دلوقتي' : 'Shop now'}</Link>
           </div>
         ) : (
-          <ul className="stack" style={{ gap: 14, listStyle: 'none', padding: 0, margin: 0 }}>
+          <ul className="cart__lines">
             {lines.map((l) => {
-              const p = bySlug(l.slug);
-              const name = l.box ? (ar ? `صندوق ${num(l.box.size, locale)} علب` : `Box of ${l.box.size}`) : p?.name[locale] ?? l.slug;
-              const size = l.box ? (ar ? 'تشكيلة' : 'Mixed') : p?.sizes.find((s) => s.id === l.size)?.label[locale];
+              const info = lineInfo(l, locale);
               return (
-                <li key={l.key} className="row" style={{ gap: 12, justifyContent: 'space-between' }}>
-                  <div className="row" style={{ gap: 12 }}>
-                    <Photo name={p?.image ?? 'guide-tea'} alt="" style={{ width: 72, height: 72, borderRadius: 16 }} sizes="72px" />
-                    <div className="stack">
-                      <strong>{name}</strong>
-                      <span className="caption">{size}</span>
-                      <span className="price" style={{ fontSize: 14 }}>{money(p?.price[l.size] ?? null, locale)}</span>
+                <li key={l.key} className="cart__line">
+                  <Photo name={info.image} alt="" className="cart__img" sizes="72px" />
+                  <div className="stack" style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <strong className="cart__name">{info.name}</strong>
+                    <span className="caption">{info.sub}</span>
+                    <div className="row" style={{ justifyContent: 'space-between', marginBlockStart: 6 }}>
+                      <div className="stepper stepper--s" role="group" aria-label={ar ? 'الكمية' : 'Quantity'}>
+                        <button onClick={() => setQty(l.key, l.qty - 1)} aria-label={ar ? 'قلّل' : 'Decrease'}>−</button>
+                        <output aria-live="polite">{num(l.qty, locale)}</output>
+                        <button className="plus" onClick={() => setQty(l.key, l.qty + 1)} aria-label={ar ? 'زوّد' : 'Increase'}>+</button>
+                      </div>
+                      <span className="price">{money(linePrice(l) * l.qty, locale)}</span>
                     </div>
                   </div>
-                  <div className="stepper" role="group" aria-label={ar ? 'الكمية' : 'Quantity'}>
-                    <button onClick={() => setQty(l.key, l.qty - 1)} aria-label={ar ? 'قلّل' : 'Decrease'}>−</button>
-                    <output aria-live="polite">{num(l.qty, locale)}</output>
-                    <button className="plus" onClick={() => setQty(l.key, l.qty + 1)} aria-label={ar ? 'زوّد' : 'Increase'}>+</button>
-                  </div>
+                  <button className="cart__rm" onClick={() => remove(l.key)} aria-label={ar ? `شيل ${info.name}` : `Remove ${info.name}`}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                  </button>
                 </li>
               );
             })}
@@ -76,16 +91,16 @@ export function CartDrawer({ locale }: { locale: Locale }) {
         {lines.length > 0 && (
           <div className="stack" style={{ gap: 10, marginBlockStart: 'auto' }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span>{ar ? 'الإجمالي' : 'Subtotal'}</span>
-              <span className="price" style={{ fontSize: 20 }}>{money(subtotal, locale)}</span>
+              <span>{ar ? 'المنتجات' : 'Subtotal'}</span>
+              <span className="price" style={{ fontSize: 22 }}>{money(subtotal, locale)}</span>
             </div>
             <Link href={`/${locale}/checkout`} className="btn btn--primary btn--l btn--block" onClick={() => setOpen(false)}>
-              {ar ? 'كمّل للدفع' : 'Checkout'}
+              {ar ? 'كمّل الطلب' : 'Checkout'}
             </Link>
-            <span className="caption" style={{ textAlign: 'center' }}>{ar ? 'الدفع عند الاستلام أو إنستاباي' : 'Cash on delivery or InstaPay'}</span>
+            <span className="caption" style={{ textAlign: 'center' }}>{ar ? 'الدفع عند الاستلام أو إنستاباي. الشحن بيتحسب في الخطوة الجاية.' : 'Cash on delivery or InstaPay. Delivery is calculated next.'}</span>
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

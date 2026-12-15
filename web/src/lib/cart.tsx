@@ -1,10 +1,10 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
-import { bySlug } from './catalog';
+import { boxPrice, bySlug, type BoxSize } from './catalog';
 
 export type Line = { key: string; slug: string; size: string; qty: number; box?: BoxLine };
-export type BoxLine = { size: 4 | 6 | 9; items: Record<string, number>; note?: string; wrap?: boolean };
+export type BoxLine = { size: BoxSize; items: Record<string, number>; note?: string; wrap?: boolean };
 
 type State = { lines: Line[] };
 type Action =
@@ -41,8 +41,7 @@ function reducer(s: State, a: Action): State {
 type Ctx = {
   lines: Line[];
   count: number;
-  /** null while any line has no price yet (client pricing pending). */
-  subtotal: number | null;
+  subtotal: number;
   open: boolean;
   setOpen: (v: boolean) => void;
   add: (slug: string, size: string, qty?: number) => void;
@@ -51,6 +50,9 @@ type Ctx = {
   remove: (key: string) => void;
   clear: () => void;
 };
+
+/** Unit price of a cart line (a box is priced from its contents). */
+export const linePrice = (l: Line) => (l.box ? boxPrice(l.box.size, l.box.items).total : bySlug(l.slug)?.price[l.size] ?? 0);
 
 const CartCtx = createContext<Ctx | null>(null);
 
@@ -80,11 +82,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(() => {
-    let subtotal: number | null = 0;
-    for (const l of state.lines) {
-      const p = l.box ? null : bySlug(l.slug)?.price[l.size] ?? null;
-      subtotal = p == null || subtotal == null ? null : subtotal + p * l.qty;
-    }
+    const subtotal = state.lines.reduce((s, l) => s + linePrice(l) * l.qty, 0);
     return {
       lines: state.lines,
       count: state.lines.reduce((n, l) => n + l.qty, 0),

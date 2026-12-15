@@ -15,9 +15,9 @@ export function Done({ locale }: { locale: Locale }) {
   return (
     <div className="stack" style={{ alignItems: 'center', textAlign: 'center', gap: 20, paddingBlock: 32, maxWidth: 520, marginInline: 'auto' }}>
       <Photo name="guide-basket" alt="" style={{ width: 240, aspectRatio: '.83', borderRadius: 28 }} sizes="240px" priority />
-      <h1 className="display-l">{ar ? 'وصلنا طلبك، شكرًا!' : 'Thank you — order received!'}</h1>
+      <h1 className="display-l">{ar ? 'وصلنا طلبك، شكرًا!' : 'Thank you, your order is in!'}</h1>
       {id && <p className="body-l" style={{ margin: 0 }}>{ar ? 'رقم الطلب' : 'Order no.'} <strong dir="ltr">#{id}</strong></p>}
-      <p className="body-l">{ar ? 'هنكلمك خلال [المدة] نأكد معاك ونشحن.' : "We'll call within [time] to confirm and ship."}</p>
+      <p className="body-l">{ar ? 'هنكلمك خلال ٢٤ ساعة نأكد معاك ونشحن.' : "We'll call within 24 hours to confirm and ship."}</p>
       <ol className="timeline">
         {steps.map((s, i) => <li key={s} className={i === 0 ? 'is-on' : ''}>{s}</li>)}
       </ol>

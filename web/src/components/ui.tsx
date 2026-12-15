@@ -1,9 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 
 /* Photo — image rule: always contained on the photo background, nothing on top of it. */
 const DIMS: Record<string, [number, number]> = {
   dates: [1372, 1372], honey: [1372, 1372], oil: [1372, 1372], house: [1331, 1996],
-  'guide-basket': [1536, 1843], 'guide-point': [1536, 1843], 'guide-pour-oil': [1536, 1843], 'guide-tea': [1843, 1331], hero: [1536, 1024],
+  'guide-basket': [1536, 1843], 'guide-point': [1536, 1843], 'guide-pour-oil': [1536, 1843], 'guide-tea': [1842, 1310], hero: [1536, 1024],
 };
 export function Photo({ name, alt, sizes = '(max-width: 860px) 50vw, 33vw', priority, className = '', style, cover }: {
   name: string; alt: string; sizes?: string; priority?: boolean; className?: string; style?: CSSProperties; cover?: boolean;
@@ -75,29 +75,47 @@ export function StitchKhatem({ size = 120 }: { size?: number }) {
   );
 }
 
-/** Sawtooth band (المنشار) with khatem seals. */
+/** Sawtooth band (المنشار): one repeating tile, so every seal sits exactly over the same triangle. */
 export function Band({ seals = true }: { seals?: boolean }) {
-  const W = 1440, n = 30, s = W / n;
   return (
     <div className="band" aria-hidden>
-      <svg viewBox={`0 0 ${W} 72`} preserveAspectRatio="none">
-        <rect width={W} height="72" fill="var(--ink)" />
-        {Array.from({ length: n + 1 }, (_, i) => (
-          <path key={i} d={`M${i * s} 60 L${i * s + s / 2} 26 L${(i + 1) * s} 60 Z`} fill={i % 2 ? 'var(--amber)' : 'var(--rust)'} />
-        ))}
-        <rect y="60" width={W} height="6" fill="var(--sand)" />
-        {seals && Array.from({ length: 9 }, (_, i) => <rect key={i} x={70 + i * 160} y="6" width="14" height="14" rx="4" fill="var(--amber)" />)}
+      <svg width="100%" height="64">
+        <defs>
+          <pattern id="band-tile" width="96" height="64" patternUnits="userSpaceOnUse">
+            <rect width="96" height="64" fill="var(--ink)" />
+            <path d="M0 58 24 26 48 58Z" fill="var(--rust)" />
+            <path d="M48 58 72 26 96 58Z" fill="var(--amber)" />
+            {seals && <rect x="17" y="6" width="14" height="14" rx="4" fill="var(--amber)" />}
+            <rect y="58" width="96" height="6" fill="var(--sand)" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="64" fill="url(#band-tile)" />
       </svg>
     </div>
   );
 }
 
+/** Splits a heading into words that rise into place when it enters the viewport. */
+export function Split({ text, as: Tag = 'h2', className = '' }: { text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string }) {
+  const words = text.split(' ');
+  return (
+    <Tag className={`split ${className}`} aria-label={text}>
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          <span className="w" aria-hidden style={{ ['--i' as string]: i }}><span>{w}</span></span>
+          {i < words.length - 1 ? ' ' : ''}
+        </Fragment>
+      ))}
+    </Tag>
+  );
+}
+
 export function SecHead({ kicker, title, sub, children }: { kicker?: string; title: string; sub?: string; children?: ReactNode }) {
   return (
-    <div className="sec-head reveal">
-      {kicker && <p className="kicker">{kicker}</p>}
-      <h2 className="h1">{title}</h2>
-      {sub && <p className="body-l">{sub}</p>}
+    <div className="sec-head">
+      {kicker && <p className="kicker reveal">{kicker}</p>}
+      <Split text={title} className="h1" />
+      {sub && <p className="body-l reveal">{sub}</p>}
       {children}
     </div>
   );
@@ -113,5 +131,18 @@ export function SpecBar({ items }: { items: { label: string; value: string; colo
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Line icons for the "why" cards (replaces emoji). */
+export function WhyIcon({ name }: { name: string }) {
+  const d: Record<string, ReactNode> = {
+    hand: <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0-.5V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 14.5a1.6 1.6 0 0 1 2.6-1.8L9 15V8.5a1.5 1.5 0 0 0-3 0" />,
+    sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+    box: <><path d="M3 8l9-5 9 5v8l-9 5-9-5z" /><path d="M3 8l9 5 9-5M12 13v8" /></>,
+    leaf: <><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15" /><path d="M5 19 13 11" /></>,
+  };
+  return (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--caramel)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d[name]}</svg>
   );
 }
