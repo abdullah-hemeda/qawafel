@@ -25,7 +25,7 @@ export default async function Shop({ params, searchParams }: { params: Promise<{
           <Link href={`/${locale}/box`} className="link">{ar ? 'اعمل صندوق فيه من كل حاجة.' : 'Build a box with a bit of everything.'}</Link>
         </p>
       </header>
-      <ShopView locale={locale} initial={initial} />
+      <ShopView key={initial} locale={locale} initial={initial} />
     </div>
   );
 }

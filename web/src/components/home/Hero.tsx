@@ -28,7 +28,7 @@ export function Hero({ locale }: { locale: Locale }) {
 
     const ctx = gsap.context(() => {
       // Intro
-      const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
       intro
         .from(q('.hero__title .ln > span'), { yPercent: 110, duration: 1.4, stagger: 0.12 })
         .from(q('.hero__kicker'), { y: 20, opacity: 0, duration: 1 }, 0.1)
@@ -37,13 +37,16 @@ export function Hero({ locale }: { locale: Locale }) {
         .from(q('.hero__corner > *'), { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.55)
         .from(q('.hero__scroll'), { opacity: 0, duration: 1 }, 1);
 
+      if (window.__qIntroDone) intro.play();
+      else window.addEventListener('qawafel:intro-done', () => intro.play(), { once: true });
+
       // Scroll
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
       });
       tl.to(q('.hero__win'), { '--t': '0%', '--r': '0%', '--b': '0%', '--l': '0%', '--rad': '0px', duration: 0.5, ease: 'power2.inOut' }, 0)
-        .fromTo(q('.hero__img'), { scale: 1.18, yPercent: mobile ? 26 : 42 }, { scale: 1, yPercent: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
+        .fromTo(q('.hero__img'), { scale: 1.18, yPercent: mobile ? 36 : 42 }, { scale: 1, yPercent: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
         .to(q('.hero__head'), { yPercent: -60, opacity: 0, duration: 0.35, ease: 'power1.in' }, 0)
         .to(q('.hero__corner'), { y: 60, opacity: 0, duration: 0.25 }, 0)
         .to(q('.hero__scroll'), { opacity: 0, duration: 0.1 }, 0)

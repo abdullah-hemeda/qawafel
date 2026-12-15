@@ -30,8 +30,10 @@ export function Header({ locale }: { locale: Locale }) {
       setScrolled(y > 24);
       last.current = y;
     };
+    const show = () => setHidden(false);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('qawafel:show-header', show);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('qawafel:show-header', show); };
   }, []);
   useEffect(() => { setMenu(false); setMega(false); }, [path]);
   useEffect(() => {
@@ -42,9 +44,9 @@ export function Header({ locale }: { locale: Locale }) {
     const up = count > prevCount.current;
     prevCount.current = count;
     if (!up) return;
-    setBump(true);
-    const id = setTimeout(() => setBump(false), 600);
-    return () => clearTimeout(id);
+    const t0 = setTimeout(() => setBump(true), 800);
+    const id = setTimeout(() => setBump(false), 1500);
+    return () => { clearTimeout(t0); clearTimeout(id); };
   }, [count]);
 
   const other = locale === 'ar' ? 'en' : 'ar';

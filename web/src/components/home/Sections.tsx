@@ -61,7 +61,7 @@ export function Manifesto({ pieces, kicker }: { pieces: Piece[]; kicker: string 
     const el = ref.current;
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 55%', scrub: 0.6 } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 55%', scrub: 0.4 } });
       tl.fromTo(el.querySelectorAll('.mf__w'), { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: 'none' }, 0)
         .fromTo(el.querySelectorAll('.mf__pic'), { scale: 0, rotate: -12 }, { scale: 1, rotate: 0, stagger: 0.8, ease: 'back.out(2)' }, 0.3);
     }, el);
@@ -99,6 +99,7 @@ export function CategoryPanels({ locale }: { locale: Locale }) {
             href={`/${locale}/shop?c=${c.id}`}
             className={`cat ${on === c.id ? 'is-on' : ''}`}
             style={{ ['--tint' as string]: m.tint, ['--dot' as string]: m.color }}
+            data-cursor={ar ? 'تسوّق' : 'Shop'}
             onMouseEnter={() => setOn(c.id)}
             onFocus={() => setOn(c.id)}
           >
@@ -170,7 +171,7 @@ export function BestRail({ locale, title, kicker }: { locale: Locale; title: str
       gsap.to(r.querySelector('.rail__track'), {
         x: () => (document.dir === 'rtl' ? dist() : -dist()),
         ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true },
       });
       gsap.fromTo(el.querySelector('.rail__bar > span'), { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
     }, el);
@@ -191,7 +192,7 @@ export function BestRail({ locale, title, kicker }: { locale: Locale; title: str
             {best.map((p) => (
               <div key={p.slug} className="rail__item"><ProductCard p={p} locale={locale} sizes="320px" /></div>
             ))}
-            <Link href={`/${locale}/shop`} className="rail__more">
+            <Link href={`/${locale}/shop`} className="rail__more" data-cursor={ar ? 'الكل' : 'All'}>
               <span className="h2">{ar ? 'شوف كل المنتجات' : 'See all products'}</span>
               <span className="cat__arrow" aria-hidden>{ar ? '←' : '→'}</span>
               <span className="caption">{ar ? `${num(products.length, locale)} منتج` : `${products.length} products`}</span>
@@ -213,7 +214,7 @@ export function BoxFill({ locale }: { locale: Locale }) {
     const el = ref.current;
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 70%', end: 'center 45%', scrub: 0.8 } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 70%', end: 'center 45%', scrub: 0.5 } });
       tl.from(el.querySelectorAll('.bf__jar'), { yPercent: -260, rotate: (i) => (i % 2 ? 18 : -18), opacity: 0, stagger: 0.12, ease: 'power2.in' })
         .from(el.querySelector('.bf__ribbon'), { scaleX: 0, ease: 'power2.out' }, '>-0.1')
         .from(el.querySelector('.bf__tag'), { scale: 0, rotate: -20, ease: 'back.out(2)' }, '<0.1');

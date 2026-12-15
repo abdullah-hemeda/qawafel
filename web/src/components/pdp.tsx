@@ -6,6 +6,7 @@ import { useCart } from '@/lib/cart';
 import { inCategory, type Product } from '@/lib/catalog';
 import { money, num, t, type Locale } from '@/lib/i18n';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
+import { flyToCart } from './motion/Motion';
 import { Photo } from './ui';
 
 const GUIDE: Record<Product['category'], string> = { dates: 'guide-basket', honey: 'guide-tea', oil: 'guide-pour-oil' };
@@ -95,14 +96,14 @@ export function Buy({ p, locale }: { p: Product; locale: Locale }) {
           <output aria-live="polite">{num(qty, locale)}</output>
           <button className="plus" onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label={ar ? 'زوّد' : 'Increase'}>+</button>
         </div>
-        <button className="btn btn--primary btn--l" style={{ flex: 1 }} onClick={() => add(p.slug, size, qty)}>{cta}</button>
+        <button className="btn btn--primary btn--l" style={{ flex: 1 }} onClick={() => { flyToCart(document.querySelector('.pdp__main')); add(p.slug, size, qty); }}>{cta}</button>
       </div>
       <p className="caption" style={{ textAlign: 'center', margin: 0 }}>
         {ar ? `الدفع عند الاستلام  |  بيوصل في يوم لـ ٦ أيام  |  شحن مجاني فوق ${money(FREE_SHIPPING_FROM, locale)}` : `Cash on delivery  |  1 to 6 days  |  Free delivery over ${money(FREE_SHIPPING_FROM, locale)}`}
       </p>
 
       <div className={`sticky-atc ${showSticky ? 'is-on' : ''}`} aria-hidden={!showSticky} inert={!showSticky}>
-        <button className="btn btn--primary btn--l" onClick={() => add(p.slug, size, qty)}>{cta}</button>
+        <button className="btn btn--primary btn--l" onClick={() => { flyToCart(document.querySelector('.pdp__main')); add(p.slug, size, qty); }}>{cta}</button>
       </div>
     </>
   );

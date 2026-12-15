@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== 'undefined') ScrollTrigger.config({ ignoreMobileResize: true });
 
 /** Shared Lenis instance (null when reduced motion is on). */
 export let lenis: Lenis | null = null;
@@ -20,12 +21,37 @@ export const finePointer = () => typeof window !== 'undefined' && matchMedia('(h
  * - parallax layers ([data-speed])
  * Section-specific timelines live next to their sections.
  */
+/** A copy of the product photo flies into the bag in the header. */
+export function flyToCart(from: Element | null | undefined) {
+  if (!from || reduced()) return;
+  window.dispatchEvent(new Event('qawafel:show-header'));
+  const to = document.querySelector('.nav__cart');
+  if (!to) return;
+  const fr = from.getBoundingClientRect();
+  const tr = to.getBoundingClientRect();
+  const s = Math.min(fr.width, fr.height, 180);
+  const g = document.createElement('div');
+  g.className = 'fly-ghost';
+  const img = from.querySelector('img');
+  if (img) g.appendChild(img.cloneNode(true));
+  Object.assign(g.style, { left: `${fr.left + fr.width / 2 - s / 2}px`, top: `${fr.top + fr.height / 2 - s / 2}px`, width: `${s}px`, height: `${s}px` });
+  document.body.appendChild(g);
+  const dx = tr.left + tr.width / 2 - (fr.left + fr.width / 2);
+  const dy = tr.top + tr.height / 2 - (fr.top + fr.height / 2);
+  gsap.timeline({ onComplete: () => g.remove() })
+    .to(g, { scale: 1.08, duration: 0.18, ease: 'power2.out' })
+    .to(g, { x: dx, duration: 0.75, ease: 'power3.inOut' }, 0.15)
+    .to(g, { y: dy, duration: 0.75, ease: 'back.in(1.6)' }, 0.15)
+    .to(g, { scale: 24 / s, borderRadius: '50%', duration: 0.75, ease: 'power3.in' }, 0.15)
+    .to(g, { opacity: 0, duration: 0.15 }, 0.8);
+}
+
 export function Motion() {
   const path = usePathname();
 
   useEffect(() => {
     if (reduced()) return;
-    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true, anchors: false });
     lenis.on('scroll', ScrollTrigger.update);
     const raf = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(raf);

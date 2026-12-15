@@ -74,7 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const add = useCallback((slug: string, size: string, qty?: number) => {
     dispatch({ type: 'add', slug, size, qty });
-    setOpen(true);
+    window.dispatchEvent(new CustomEvent('qawafel:added', { detail: { slug, size, qty: qty ?? 1 } }));
   }, []);
   const addBox = useCallback((box: BoxLine) => {
     dispatch({ type: 'addBox', box });

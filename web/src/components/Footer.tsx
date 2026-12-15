@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n';
 import { WHATSAPP_DISPLAY, waLink } from '@/lib/shipping';
-import { Band, Logo } from './ui';
+import { Band, Logo, Split } from './ui';
 
 const SITE = 'https://qawafel-dun.vercel.app';
 
@@ -70,6 +70,8 @@ export function Footer({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
+
+      <div className="footer__mark" aria-hidden><Split as="p" text={ar ? 'خيرات الواحة' : 'Qawafel'} /></div>
 
       <div className="container footer__bottom">
         <span>© {ar ? '٢٠٢٦ قوافل' : '2026 Qawafel'}</span>

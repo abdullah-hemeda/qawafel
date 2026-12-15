@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { linePrice, useCart, type Line } from '@/lib/cart';
 import { bySlug } from '@/lib/catalog';
 import { money, num, type Locale } from '@/lib/i18n';
@@ -101,6 +101,44 @@ export function CartDrawer({ locale }: { locale: Locale }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Small confirmation after adding, so browsing isn't interrupted by the drawer. */
+export function AddedToast({ locale }: { locale: Locale }) {
+  const { setOpen, count, subtotal } = useCart();
+  const ar = locale === 'ar';
+  const [item, setItem] = useState<{ slug: string; size: string; k: number } | null>(null);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ slug: string; size: string }>).detail;
+      setItem({ ...d, k: Date.now() });
+      clearTimeout(t);
+      t = setTimeout(() => setItem(null), 4000);
+    };
+    window.addEventListener('qawafel:added', on);
+    return () => { window.removeEventListener('qawafel:added', on); clearTimeout(t); };
+  }, []);
+  const p = item ? bySlug(item.slug) : null;
+  const left = Math.max(0, FREE_SHIPPING_FROM - subtotal);
+  return (
+    <div className={`toast ${item ? 'is-on' : ''}`} role="status" aria-live="polite">
+      {p && item && (
+        <div className="toast__in" key={item.k}>
+          <Photo name={p.image} alt="" className="toast__img" sizes="56px" />
+          <div className="stack" style={{ minWidth: 0, flex: 1 }}>
+            <strong>{ar ? 'اتضاف للسلة' : 'Added to cart'}</strong>
+            <span className="caption">
+              {p.name[locale]}  |  {left > 0 ? (ar ? `فاضل ${money(left, locale)} على الشحن المجاني` : `${money(left, locale)} to free delivery`) : (ar ? 'الشحن عليك مجاني' : 'Free delivery unlocked')}
+            </span>
+          </div>
+          <button className="btn btn--primary" onClick={() => { setItem(null); setOpen(true); }}>
+            {ar ? `السلة (${num(count, locale)})` : `Cart (${count})`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
