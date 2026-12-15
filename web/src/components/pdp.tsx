@@ -12,9 +12,9 @@ import { Photo } from './ui';
 const GUIDE: Record<Product['category'], string> = { dates: 'guide-basket', honey: 'guide-tea', oil: 'guide-pour-oil' };
 
 export function Gallery({ p, locale }: { p: Product; locale: Locale }) {
-  const imgs = [p.image, GUIDE[p.category], 'house'];
+  const imgs = [p.image, GUIDE[p.category], 'guide-point'];
   const [i, setI] = useState(0);
-  const alts = locale === 'ar' ? [p.name.ar, 'الدليل', 'بيت سيوي'] : [p.name.en, 'The guide', 'A Siwan house'];
+  const alts = locale === 'ar' ? [p.name.ar, 'الدليل', 'الدليل'] : [p.name.en, 'The guide', 'The guide'];
   return (
     <>
       <Photo name={imgs[i]} alt={alts[i]} className="pdp__main" priority sizes="(max-width: 960px) 92vw, 600px" />

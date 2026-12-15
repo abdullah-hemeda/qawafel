@@ -11,7 +11,7 @@ const done = () => { window.__qIntroDone = true; window.dispatchEvent(new Event(
 
 /**
  * One sand curtain for the whole site:
- * - first visit in a session: the logo appears, the Siwa band draws, then the curtain lifts off the hero
+ * - first visit in a session: the logo appears, the pattern band draws, then the curtain lifts off the hero
  * - every internal navigation: the curtain rises over the page, the route changes underneath, then it lifts
  */
 export function Curtain() {

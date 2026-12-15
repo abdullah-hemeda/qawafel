@@ -21,7 +21,7 @@ export default async function Shop({ params, searchParams }: { params: Promise<{
         </nav>
         <Split as="h1" text={ar ? 'التسوق' : 'Shop'} className="display-xl" />
         <p className="body-l">
-          {ar ? `${num(products.length, locale)} منتج من سيوة وسيناء والمدينة. محتار؟ ` : `${products.length} products from Siwa, Sinai and Madina. Can't decide? `}
+          {ar ? `${num(products.length, locale)} منتج بنختارهم بنفسنا. محتار؟ ` : `${products.length} products we pick ourselves. Can't decide? `}
           <Link href={`/${locale}/box`} className="link">{ar ? 'اعمل صندوق فيه من كل حاجة.' : 'Build a box with a bit of everything.'}</Link>
         </p>
       </header>

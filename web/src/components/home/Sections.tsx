@@ -14,25 +14,20 @@ import { Photo } from '../ui';
 gsap.registerPlugin(ScrollTrigger);
 
 /* ------------------------------------------------------------------ */
-/* Marquee: base drift + speed from scroll velocity, flips with direction */
+/* Marquee: drifts on its own (not tied to scroll); slows down under the pointer */
 export function Marquee({ items }: { items: string[] }) {
   const track = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = track.current;
     if (!el || reduced()) return;
-    const rtl = document.dir === 'rtl' ? 1 : -1;
-    let x = 0, dir = 1;
-    const tick = () => {
-      const v = lenis?.velocity ?? 0;
-      if (v > 0.5) dir = 1; else if (v < -0.5) dir = -1;
-      x += (0.6 + Math.min(Math.abs(v) * 0.35, 12)) * dir * rtl;
-      const half = el.scrollWidth / 2;
-      if (x < -half) x += half;
-      if (x > 0) x -= half;
-      el.style.transform = `translate3d(${x}px,0,0)`;
-    };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
+    const rtl = document.dir === 'rtl';
+    const tw = gsap.to(el, { xPercent: rtl ? 50 : -50, duration: 38, ease: 'none', repeat: -1 });
+    const slow = () => gsap.to(tw, { timeScale: 0.2, duration: 0.8, ease: 'power2.out', overwrite: true });
+    const fast = () => gsap.to(tw, { timeScale: 1, duration: 0.8, ease: 'power2.inOut', overwrite: true });
+    const host = el.parentElement!;
+    host.addEventListener('pointerenter', slow);
+    host.addEventListener('pointerleave', fast);
+    return () => { tw.kill(); host.removeEventListener('pointerenter', slow); host.removeEventListener('pointerleave', fast); };
   }, []);
   return (
     <div className="marquee" aria-label={items.join('، ')}>
@@ -41,7 +36,7 @@ export function Marquee({ items }: { items: string[] }) {
           <div key={k} className="marquee__set">
             {items.map((m, i) => (
               <Fragment key={i}>
-                <span className={i % 2 ? 'is-outline' : ''}>{m}</span>
+                <span className={i % 2 ? 'is-alt' : ''}>{m}</span>
                 <svg width="22" height="22" viewBox="0 0 20 20"><path d="M10 1 19 10 10 19 1 10Z" fill="var(--amber)" /></svg>
               </Fragment>
             ))}
@@ -104,13 +99,13 @@ export function CategoryPanels({ locale }: { locale: Locale }) {
             onFocus={() => setOn(c.id)}
           >
             <span className="cat__n">{num(i + 1, locale).padStart(2, ar ? '٠' : '0')}</span>
-            <span className="cat__img"><Photo name={c.id} alt="" sizes="(max-width: 760px) 80vw, 520px" /></span>
+            <span className="cat__img"><Photo name={`cut-${c.id}`} alt="" sizes="(max-width: 760px) 70vw, 460px" /></span>
             <span className="cat__body">
               <span className="cat__title">{c.name[locale]}</span>
               <span className="cat__meta">{m.count[locale]}  |  {m.line[locale]}</span>
               <span className="cat__go">
                 <span>{ar ? `يبدأ من ${money(min, locale)}` : `From ${money(min, locale)}`}</span>
-                <span className="cat__arrow" aria-hidden>{ar ? '←' : '→'}</span>
+                <span className="cat__arrow" aria-hidden><Arrow ar={ar} /></span>
               </span>
             </span>
           </Link>
@@ -121,40 +116,6 @@ export function CategoryPanels({ locale }: { locale: Locale }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Explore the dates: one strip open at a time, smooth flex growth */
-export function ExploreDates({ locale }: { locale: Locale }) {
-  const list = inCategory('dates');
-  const [open, setOpen] = useState(list.findIndex((p) => p.id === 'medjool'));
-  const ar = locale === 'ar';
-  return (
-    <div className="explore" role="tablist" aria-label={ar ? 'أنواع التمر' : 'Kinds of dates'}>
-      {list.map((p, i) => {
-        const isOpen = i === open;
-        return (
-          <div key={p.slug} className={`xp ${isOpen ? 'is-open' : ''}`} style={{ ['--shade' as string]: p.shade }}>
-            <button className="xp__tab" role="tab" aria-selected={isOpen} aria-controls={`xp-${p.id}`} onClick={() => setOpen(i)} onMouseEnter={() => matchMedia('(hover: hover)').matches && setOpen(i)}>
-              <span className="xp__dot" />
-              <span className="xp__label">{p.name[locale]}</span>
-            </button>
-            <div className="xp__panel" id={`xp-${p.id}`} role="tabpanel" aria-hidden={!isOpen}>
-              <div className="xp__inner">
-                <Photo name={p.image} alt={p.name[locale]} className="xp__photo" sizes="(max-width: 860px) 80vw, 340px" />
-                <div className="xp__text">
-                  <p className="kicker">{p.origin[locale]}</p>
-                  <h3 className="h2">{p.name[locale]}</h3>
-                  <p className="xp__taste">{p.taste[locale]}</p>
-                  <p className="price">{ar ? `من ${money(fromPrice(p), locale)}` : `From ${money(fromPrice(p), locale)}`}</p>
-                  <Link href={`/${locale}/shop/${p.slug}`} className="btn btn--primary" tabIndex={isOpen ? 0 : -1}>{ar ? 'شوفه' : 'View'}</Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Bestsellers: vertical scroll drives a horizontal rail (desktop). Native swipe on mobile. */
 export function BestRail({ locale, title, kicker }: { locale: Locale; title: string; kicker: string }) {
@@ -194,7 +155,7 @@ export function BestRail({ locale, title, kicker }: { locale: Locale; title: str
             ))}
             <Link href={`/${locale}/shop`} className="rail__more" data-cursor={ar ? 'الكل' : 'All'}>
               <span className="h2">{ar ? 'شوف كل المنتجات' : 'See all products'}</span>
-              <span className="cat__arrow" aria-hidden>{ar ? '←' : '→'}</span>
+              <span className="cat__arrow" aria-hidden><Arrow ar={ar} /></span>
               <span className="caption">{ar ? `${num(products.length, locale)} منتج` : `${products.length} products`}</span>
             </Link>
           </div>
@@ -264,7 +225,7 @@ export function Story({ locale, steps }: { locale: Locale; steps: { h: string; p
     return () => ctx.revert();
   }, [steps.length]);
   return (
-    <section ref={ref} className="story" id="siwa" style={{ ['--n' as string]: steps.length }}>
+    <section ref={ref} className="story" id="story" style={{ ['--n' as string]: steps.length }}>
       <div className="story__stage container">
         <div className="story__pics">
           {steps.map((s, i) => (
@@ -326,5 +287,13 @@ export function Promise({ locale }: { locale: Locale }) {
         </div>
       ))}
     </div>
+  );
+}
+
+function Arrow({ ar }: { ar: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" style={{ transform: ar ? 'scaleX(-1)' : undefined }}>
+      <path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

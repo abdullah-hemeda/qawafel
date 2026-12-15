@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return { title: p?.title[locale], description: p?.excerpt[locale] };
 }
 
-const RELATED: Record<string, string> = { honey: 'honey-sidr', dates: 'dates-ajwa', oil: 'oil-extra-virgin', house: 'dates-siwi', 'guide-tea': 'dates-siwi' };
+const RELATED: Record<string, string> = { honey: 'honey-sidr', dates: 'dates-ajwa', oil: 'oil-extra-virgin', 'guide-basket': 'dates-medjool', 'guide-tea': 'dates-siwi' };
 
 export default async function Article({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;

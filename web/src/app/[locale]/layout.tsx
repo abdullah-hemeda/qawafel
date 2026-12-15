@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const ar = locale === 'ar';
   return {
-    title: { default: ar ? 'قوافل | تمر وعسل وزيت زيتون من سيوة' : 'Qawafel | Dates, honey & olive oil from Siwa', template: ar ? '%s | قوافل' : '%s | Qawafel' },
+    title: { default: ar ? 'قوافل | تمر وعسل وزيت زيتون' : 'Qawafel | Dates, honey & olive oil', template: ar ? '%s | قوافل' : '%s | Qawafel' },
     description: ar
-      ? 'تمر سيوي وسعودي، عسل طبيعي، وزيت زيتون من سيناء وسيوة. بنختاره بنفسنا ونوصّله لحد باب بيتك.'
-      : 'Siwi and Saudi dates, natural honey and olive oil from Sinai and Siwa, hand-picked and delivered across Egypt.',
+      ? 'تمر مصري وسعودي، عسل طبيعي، وزيت زيتون معصور على البارد. بنختاره بنفسنا ونوصّله لحد باب بيتك.'
+      : 'Egyptian and Saudi dates, natural honey and cold-pressed olive oil, hand-picked and delivered across Egypt.',
     alternates: { languages: { ar: '/ar', en: '/en' } },
     icons: { icon: '/brand/logo.svg' },
   };

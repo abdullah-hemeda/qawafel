@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Hero } from '@/components/home/Hero';
-import { BestRail, BoxFill, CategoryPanels, ExploreDates, Manifesto, Marquee, Promise, Story } from '@/components/home/Sections';
+import { BestRail, BoxFill, CategoryPanels, Manifesto, Marquee, Promise, Story } from '@/components/home/Sections';
+import { TasteFinder } from '@/components/home/TasteFinder';
 import { Photo, SecHead } from '@/components/ui';
 import { posts } from '@/lib/blog';
 import { num, type Locale } from '@/lib/i18n';
@@ -9,8 +10,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
   const { locale } = await params;
   const ar = locale === 'ar';
   const marquee = ar
-    ? ['تمر سيوة', 'عسل سدر', 'زيت سيناء', 'صناديق هدايا', 'الدفع عند الاستلام', 'عجوة المدينة', 'شمع عسل']
-    : ['Siwa dates', 'Sidr honey', 'Sinai olive oil', 'Gift boxes', 'Cash on delivery', 'Ajwa Al-Madina', 'Honeycomb'];
+    ? ['المجدول المصري', 'عسل سدر', 'زيت بكر ممتاز', 'صناديق هدايا', 'الدفع عند الاستلام', 'عجوة المدينة', 'شمع عسل']
+    : ['Egyptian Medjool', 'Sidr honey', 'Extra virgin olive oil', 'Gift boxes', 'Cash on delivery', 'Ajwa Al-Madina', 'Honeycomb'];
 
   return (
     <>
@@ -32,8 +33,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </section>
 
       <section className="section container" style={{ paddingBlockStart: 0 }}>
-        <SecHead kicker={ar ? `${num(7, locale)} أنواع تمر` : '7 kinds of dates'} title={ar ? 'كل نوع وله طعمه' : 'Each one tastes different'} sub={ar ? 'عدّي على أي شريط وهتعرف طعمه وقوامه.' : 'Hover or tap a strip to learn its taste and texture.'} />
-        <ExploreDates locale={locale} />
+        <SecHead kicker={ar ? 'محتار تختار إيه؟' : 'Not sure what to pick?'} title={ar ? 'قولنا ذوقك، نقولك تاخد إيه' : 'Tell us your taste, we will pick'} sub={ar ? 'سؤالين بس عن كل نوع، والاختيار بيتغير قدامك.' : 'Two quick questions per kind, and the pick updates as you go.'} />
+        <TasteFinder locale={locale} />
       </section>
 
       <BestRail locale={locale} kicker={ar ? 'اللي الناس بترجعله' : 'What people come back for'} title={ar ? 'الأكثر طلبًا' : 'Bestsellers'} />

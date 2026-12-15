@@ -1,64 +1,56 @@
 'use client';
 
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
-import { type Locale } from '@/lib/i18n';
+import { useEffect, useRef, useState } from 'react';
+import { categories, fromPrice, inCategory, type CategoryId } from '@/lib/catalog';
+import { money, type Locale } from '@/lib/i18n';
 import { finePointer, reduced } from '../motion/Motion';
 import { Photo } from '../ui';
 
-gsap.registerPlugin(ScrollTrigger);
+const SLIDES: { id: CategoryId; bg: string; ring: string; word: { ar: string; en: string } }[] = [
+  { id: 'dates', bg: '#F2DCC2', ring: '#E6BF95', word: { ar: 'التمر', en: 'dates' } },
+  { id: 'honey', bg: '#F8E2B4', ring: '#F0C470', word: { ar: 'العسل', en: 'honey' } },
+  { id: 'oil', bg: '#DFE7D3', ring: '#BCCDA9', word: { ar: 'الزيت', en: 'olive oil' } },
+];
+const DURATION = 5200;
 
 /**
- * Pinned hero (CSS sticky + scrubbed timeline):
- * the photo opens from a window beside the headline to full screen, the headline lifts away,
- * then a second line lands on the sky side of the photo.
+ * Product hero: one category at a time on its own colour. The product sits isolated (cut out),
+ * the headline word changes with it, and small tabs at the bottom show the countdown to the next one.
  */
 export function Hero({ locale }: { locale: Locale }) {
   const ar = locale === 'ar';
   const root = useRef<HTMLElement>(null);
+  const [cur, setCur] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [ready, setReady] = useState(false);
+  const first = useRef(true);
 
+  // Intro (after the curtain on first visit)
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (reduced()) { el.classList.add('is-static'); return; }
+    if (reduced()) { setReady(true); return; }
     const q = gsap.utils.selector(el);
-    const mobile = matchMedia('(max-width: 760px)').matches;
-
     const ctx = gsap.context(() => {
-      // Intro
-      const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
-      intro
-        .from(q('.hero__title .ln > span'), { yPercent: 110, duration: 1.4, stagger: 0.12 })
-        .from(q('.hero__kicker'), { y: 20, opacity: 0, duration: 1 }, 0.1)
-        .from(q('.hero__win-wrap'), { y: 80, opacity: 0, duration: 1.6 }, 0.15)
-        .from(q('.hero__disc'), { scale: 0, rotate: -30, duration: 1.2, stagger: 0.1, ease: 'back.out(1.6)' }, 0.5)
-        .from(q('.hero__corner > *'), { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.55)
-        .from(q('.hero__scroll'), { opacity: 0, duration: 1 }, 1);
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: () => setReady(true) });
+      tl.from(q('.hx__title .ln > span'), { yPercent: 115, duration: 1.3, stagger: 0.1 })
+        .from(q('.hx__kicker, .hx__sub, .hx__ctas, .hx__trust'), { y: 24, opacity: 0, duration: 1, stagger: 0.07 }, 0.25)
+        .from(q('.hx__ring'), { scale: 0.4, opacity: 0, duration: 1.6 }, 0.1)
+        .from(q('.hx__item.is-on .hx__prod'), { y: 120, scale: 0.7, rotate: -8, opacity: 0, duration: 1.5 }, 0.2)
+        .from(q('.hx__tab'), { y: 30, opacity: 0, duration: 0.9, stagger: 0.06 }, 0.5);
+      if (window.__qIntroDone) tl.play();
+      else window.addEventListener('qawafel:intro-done', () => tl.play(), { once: true });
 
-      if (window.__qIntroDone) intro.play();
-      else window.addEventListener('qawafel:intro-done', () => intro.play(), { once: true });
-
-      // Scroll
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
-      });
-      tl.to(q('.hero__win'), { '--t': '0%', '--r': '0%', '--b': '0%', '--l': '0%', '--rad': '0px', duration: 0.5, ease: 'power2.inOut' }, 0)
-        .fromTo(q('.hero__img'), { scale: 1.18, yPercent: mobile ? 36 : 42 }, { scale: 1, yPercent: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
-        .to(q('.hero__head'), { yPercent: -60, opacity: 0, duration: 0.35, ease: 'power1.in' }, 0)
-        .to(q('.hero__corner'), { y: 60, opacity: 0, duration: 0.25 }, 0)
-        .to(q('.hero__scroll'), { opacity: 0, duration: 0.1 }, 0)
-        .to(q('.hero__disc'), { y: (i) => -window.innerHeight * (0.5 + i * 0.15), x: (i) => (i - 1) * 120, rotate: (i) => (i - 1) * 40, opacity: 0, duration: 0.4, ease: 'power1.in' }, 0)
-        .fromTo(q('.hero__scrim'), { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.55)
-        .fromTo(q('.hero__end > *'), { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, stagger: 0.05, ease: 'power2.out' }, 0.6)
-        .to({}, { duration: 0.15 });
+      // Gentle scroll parallax (no pinning)
+      gsap.to(q('.hx__stage'), { yPercent: 14, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to(q('.hx__copy'), { yPercent: -10, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
     }, el);
 
-    // Pointer parallax on desktop
+    // Pointer depth on the product
     const off: (() => void)[] = [];
-    if (finePointer() && !mobile) {
+    if (finePointer()) {
       const layers = Array.from(el.querySelectorAll<HTMLElement>('[data-depth]')).map((n) => ({
         d: parseFloat(n.dataset.depth || '0'),
         x: gsap.quickTo(n, 'x', { duration: 1.2, ease: 'power3' }),
@@ -74,48 +66,103 @@ export function Hero({ locale }: { locale: Locale }) {
     return () => { off.forEach((f) => f()); ctx.revert(); };
   }, []);
 
+  // Autoplay
+  useEffect(() => {
+    if (!ready || paused || reduced()) return;
+    const id = setTimeout(() => setCur((c) => (c + 1) % SLIDES.length), DURATION);
+    return () => clearTimeout(id);
+  }, [cur, paused, ready]);
+
+  // Slide change animation
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const el = root.current;
+    if (!el || reduced()) return;
+    const q = gsap.utils.selector(el);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(q('.hx__item.is-on .hx__prod'), { y: 90, scale: 0.75, rotate: -10, opacity: 0 }, { y: 0, scale: 1, rotate: 0, opacity: 1, duration: 1.2, ease: 'expo.out' });
+      gsap.fromTo(q('.hx__item.is-on .hx__tag'), { scale: 0, rotate: -20 }, { scale: 1, rotate: -6, duration: 0.8, delay: 0.35, ease: 'back.out(2)' });
+      gsap.fromTo(q('.hx__word.is-on'), { yPercent: 100 }, { yPercent: 0, duration: 0.9, ease: 'expo.out' });
+      gsap.fromTo(q('.hx__ring'), { scale: 0.85 }, { scale: 1, duration: 1.2, ease: 'expo.out' });
+    }, el);
+    return () => ctx.revert();
+  }, [cur, ar]);
+
+  const s = SLIDES[cur];
   return (
-    <section ref={root} className="hero" aria-label={ar ? 'قوافل' : 'Qawafel'}>
-      <div className="hero__stage">
-        <div className="hero__head">
-          <p className="hero__kicker">{ar ? 'تمر  |  عسل  |  زيت زيتون' : 'Dates  |  Honey  |  Olive oil'}</p>
-          <h1 className="hero__title">
-            <span className="ln"><span>{ar ? 'خيرات الواحة،' : 'The oasis harvest,'}</span></span>
+    <section
+      ref={root}
+      className="hx"
+      style={{ ['--hx-bg' as string]: s.bg, ['--hx-ring' as string]: s.ring, ['--dur' as string]: `${DURATION}ms` }}
+      aria-label={ar ? 'قوافل' : 'Qawafel'}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="hx__inner container">
+        <div className="hx__copy">
+          <p className="hx__kicker">{ar ? 'تمر  |  عسل  |  زيت زيتون' : 'Dates  |  Honey  |  Olive oil'}</p>
+          <h1 className="hx__title">
+            <span className="ln"><span>
+              {ar ? 'أطيب ' : 'The finest '}
+              <span className="hx__words" aria-live="polite">
+                {SLIDES.map((x, i) => (
+                  <span key={x.id} className={`hx__word ${i === cur ? 'is-on' : ''}`} aria-hidden={i !== cur}>{x.word[locale]}{ar ? '،' : ','}</span>
+                ))}
+              </span>
+            </span></span>
             <span className="ln"><span>{ar ? 'لحد باب بيتك.' : 'to your door.'}</span></span>
           </h1>
-        </div>
-
-        <div className="hero__win-wrap">
-          <div className="hero__win">
-            <div className="hero__img" data-depth="-14">
-              <Photo name="hero" cover priority sizes="100vw" alt={ar ? 'الدليل ماشي في الصحرا بالجمل وعليه سلال التمر' : 'The guide walking his camel, laden with baskets of dates, across the dunes'} />
-            </div>
-            <div className="hero__scrim" />
-            <div className="hero__end">
-              <p className="kicker">{ar ? 'من سيوة وسيناء' : 'From Siwa and Sinai'}</p>
-              <p className="hero__end-title">{ar ? 'كل تمرة، بنختارها بإيدينا.' : 'Every date, picked by hand.'}</p>
-              <Link href={`/${locale}/shop`} className="btn btn--primary btn--l" data-magnetic>{ar ? 'تسوّق دلوقتي' : 'Shop now'}</Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero__disc hero__disc--1" data-depth="40"><Photo name="dates" alt="" sizes="180px" /></div>
-        <div className="hero__disc hero__disc--2" data-depth="-28"><Photo name="honey" alt="" sizes="140px" /></div>
-        <div className="hero__disc hero__disc--3" data-depth="22"><Photo name="oil" alt="" sizes="160px" /></div>
-
-        <div className="hero__corner">
-          <p>{ar ? 'بنختار كل تمرة وكل برطمان بنفسنا من أصحابها في سيوة وسيناء، ونوصّلهم لك طازة.' : 'We pick every date and every jar ourselves, from the growers in Siwa and Sinai, and bring them to you fresh.'}</p>
-          <div className="hero__ctas">
-            <Link href={`/${locale}/shop`} className="btn btn--primary btn--l" data-magnetic>{ar ? 'تسوّق دلوقتي' : 'Shop now'}</Link>
+          <p className="hx__sub">
+            {ar ? 'بنختار كل حبة وكل برطمان بنفسنا، ونوصّلهم لحد عندك طازة خلال ١ إلى ٦ أيام.' : 'We pick every date and every jar ourselves, and deliver them fresh in 1 to 6 days.'}
+          </p>
+          <div className="hx__ctas">
+            <Link href={`/${locale}/shop?c=${s.id}`} className="btn btn--primary btn--l" data-magnetic>
+              {ar ? `تسوّق ${s.word.ar}` : `Shop ${s.word.en}`}
+            </Link>
             <Link href={`/${locale}/box`} className="btn btn--secondary btn--l" data-magnetic>{ar ? 'اعمل صندوقك' : 'Build a box'}</Link>
           </div>
-          <ul className="hero__trust">
+          <ul className="hx__trust">
             <li>{ar ? 'الدفع عند الاستلام' : 'Cash on delivery'}</li>
             <li>{ar ? 'شحن لكل المحافظات' : 'Delivery across Egypt'}</li>
           </ul>
         </div>
 
-        <div className="hero__scroll" aria-hidden><span />{ar ? 'انزل' : 'Scroll'}</div>
+        <div className="hx__stage" aria-hidden>
+          <div className="hx__ring" data-depth="-12" />
+          {SLIDES.map((x, i) => {
+            const min = Math.min(...inCategory(x.id).map(fromPrice));
+            return (
+              <div key={x.id} className={`hx__item ${i === cur ? 'is-on' : ''}`}>
+                <div className="hx__prod" data-depth="26">
+                  <Photo name={`cut-${x.id}`} alt="" sizes="(max-width: 860px) 80vw, 560px" priority={i === 0} />
+                </div>
+                <div className="hx__shadow" />
+                <div className="hx__tag" data-depth="40">
+                  <span className="caption">{ar ? 'يبدأ من' : 'From'}</span>
+                  <strong>{money(min, locale)}</strong>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="hx__tabs container" role="tablist" aria-label={ar ? 'الأقسام' : 'Categories'}>
+        {SLIDES.map((x, i) => (
+          <button
+            key={x.id}
+            role="tab"
+            aria-selected={i === cur}
+            className={`hx__tab ${i === cur ? 'is-on' : ''} ${i === cur && ready && !paused ? 'is-run' : ''}`}
+            onClick={() => setCur(i)}
+          >
+            <Photo name={`cut-${x.id}`} alt="" sizes="64px" className="hx__tab-img" />
+            <span className="hx__tab-txt">
+              <strong>{categories.find((c) => c.id === x.id)!.name[locale]}</strong>
+              <span className="hx__bar"><i /></span>
+            </span>
+          </button>
+        ))}
       </div>
     </section>
   );

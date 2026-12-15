@@ -26,11 +26,15 @@ export type Product = {
  * tasting notes and shelf life are placeholders until the client sends the real ones.
  */
 const EN_NAMES: Record<string, string> = {
-  siwi: 'Siwi dates', ajwa: 'Ajwa Al-Madina', 'sukkari-rutab': 'Sukkari Rutab', mufattal: 'Royal Mufattal', safawi: 'Safawi', saqei: "Saqe'i", medjool: 'Egyptian Medjool',
+  siwi: 'Saidi dates', ajwa: 'Ajwa Al-Madina', 'sukkari-rutab': 'Sukkari Rutab', mufattal: 'Royal Mufattal', safawi: 'Safawi', saqei: "Saqe'i", medjool: 'Egyptian Medjool',
   barseem: 'Clover honey', mawaleh: 'Citrus blossom honey', nigella: 'Black seed honey', sidr: 'Sidr honey', athl: 'Athl honey', nuts: 'Honey with nuts', comb: 'Honeycomb',
   virgin: 'Virgin olive oil', 'extra-virgin': 'Extra virgin olive oil',
 };
-const ORIGIN_EN: Record<string, string> = { 'سيوة': 'Siwa', 'السعودية': 'Saudi Arabia', 'مصر': 'Egypt', 'سيناء وسيوة': 'Sinai & Siwa' };
+const ORIGIN_EN: Record<string, string> = { 'السعودية': 'Saudi Arabia', 'مصر': 'Egypt' };
+/** Regional origins are shown as the country only. */
+const ORIGIN_AR: Record<string, string> = { 'سيوة': 'مصر', 'سيناء وسيوة': 'مصر' };
+/** Display names (the data file keeps the trade names). */
+const NAME_AR: Record<string, string> = { siwi: 'التمر الصعيدي' };
 
 const SIZES: Record<CategoryId, Size[]> = {
   dates: [
@@ -91,8 +95,8 @@ const DESC: Record<CategoryId, T> = {
     en: 'Natural, with no added sugar and no heating. If it crystallises, stand the jar in warm water.',
   },
   oil: {
-    ar: 'معصور على البارد من زيتون سيناء وسيوة. احفظه بعيد عن الشمس والحرارة.',
-    en: 'Cold-pressed from Sinai and Siwa olives. Keep it away from sunlight and heat.',
+    ar: 'معصور على البارد من زيتون مصري. احفظه بعيد عن الشمس والحرارة.',
+    en: 'Cold-pressed from Egyptian olives. Keep it away from sunlight and heat.',
   },
 };
 
@@ -114,8 +118,8 @@ export const products: Product[] = (raw.categories as RawCategory[]).flatMap((c)
       id: p.id,
       slug: `${c.id}-${p.id}`,
       category: c.id,
-      name: { ar: c.id === 'honey' && !p.name.startsWith('عسل') && p.id !== 'comb' ? `عسل ${p.name}` : c.id === 'oil' ? `زيت ${p.name}` : p.name, en: EN_NAMES[p.id] ?? p.id },
-      origin: { ar: p.origin ?? null, en: p.origin ? ORIGIN_EN[p.origin] ?? p.origin : null },
+      name: { ar: NAME_AR[p.id] ?? (c.id === 'honey' && !p.name.startsWith('عسل') && p.id !== 'comb' ? `عسل ${p.name}` : c.id === 'oil' ? `زيت ${p.name}` : p.name), en: EN_NAMES[p.id] ?? p.id },
+      origin: (() => { const o = p.origin ? ORIGIN_AR[p.origin] ?? p.origin : null; return { ar: o, en: o ? ORIGIN_EN[o] ?? o : null }; })(),
       price: Object.fromEntries(sizes.map((s, i) => [s.id, PRICES[p.id]?.[i] ?? 0])),
       sizes,
       image: IMAGE[c.id],
@@ -134,9 +138,9 @@ export const fromPrice = (p: Product) => p.price[p.sizes[0].id];
 export const defaultSize = (p: Product) => p.sizes[Math.min(1, p.sizes.length - 1)];
 
 export const CATEGORY_META: Record<CategoryId, { color: string; tint: string; count: T; line: T }> = {
-  dates: { color: 'var(--caramel)', tint: '#F6E3CF', count: { ar: '٧ أنواع', en: '7 kinds' }, line: { ar: 'من سيوة والمدينة', en: 'From Siwa and Madina' } },
+  dates: { color: 'var(--caramel)', tint: '#F6E3CF', count: { ar: '٧ أنواع', en: '7 kinds' }, line: { ar: 'مصري وسعودي', en: 'Egyptian and Saudi' } },
   honey: { color: 'var(--amber)', tint: '#FBEBD3', count: { ar: '٧ أنواع', en: '7 kinds' }, line: { ar: 'من المناحل على طول', en: 'Straight from the apiaries' } },
-  oil: { color: 'var(--green)', tint: '#E4EADF', count: { ar: 'نوعين', en: '2 kinds' }, line: { ar: 'من سيناء وسيوة', en: 'From Sinai and Siwa' } },
+  oil: { color: 'var(--green)', tint: '#E4EADF', count: { ar: 'نوعين', en: '2 kinds' }, line: { ar: 'معصور على البارد', en: 'Cold-pressed' } },
 };
 
 /* ---------- Gift box ---------- */

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n';
-import { WHATSAPP_DISPLAY, waLink } from '@/lib/shipping';
+import { waLink } from '@/lib/shipping';
 import { Band, Logo, Split } from './ui';
 
 const SITE = 'https://qawafel-dun.vercel.app';
@@ -21,12 +21,12 @@ export function Footer({ locale }: { locale: Locale }) {
   const cols: [string, [string, string][]][] = ar
     ? [
         ['التسوق', [['كل المنتجات', L('/shop')], ['التمور', L('/shop?c=dates')], ['العسل', L('/shop?c=honey')], ['زيت الزيتون', L('/shop?c=oil')], ['اعمل صندوقك', L('/box')]]],
-        ['قوافل', [['حكايتنا', L('#siwa')], ['المدونة', L('/blog')]]],
+        ['قوافل', [['حكايتنا', L('#story')], ['المدونة', L('/blog')]]],
         ['المساعدة', [['الشحن والتوصيل', L('/help#shipping')], ['الاسترجاع', L('/help#returns')], ['الأسئلة الشائعة', L('/help')]]],
       ]
     : [
         ['Shop', [['All products', L('/shop')], ['Dates', L('/shop?c=dates')], ['Honey', L('/shop?c=honey')], ['Olive oil', L('/shop?c=oil')], ['Build a box', L('/box')]]],
-        ['Qawafel', [['Our story', L('#siwa')], ['Journal', L('/blog')]]],
+        ['Qawafel', [['Our story', L('#story')], ['Journal', L('/blog')]]],
         ['Help', [['Shipping', L('/help#shipping')], ['Returns', L('/help#returns')], ['FAQ', L('/help')]]],
       ];
   const q = ar
@@ -39,13 +39,18 @@ export function Footer({ locale }: { locale: Locale }) {
       <div className="container footer__top">
         <div className="footer__brand">
           <Logo height={88} />
-          <p className="footer__tag">{ar ? 'خيرات الواحة، لحد باب بيتك.' : 'The oasis harvest, to your door.'}</p>
+          <p className="footer__tag">{ar ? 'أطيب التمر والعسل والزيت، لحد باب بيتك.' : 'The finest dates, honey and oil, to your door.'}</p>
         </div>
         <a className="footer__wa" href={waLink(ar ? 'أهلًا قوافل، عايز أسأل عن' : 'Hi Qawafel, I have a question about')} target="_blank" rel="noopener" data-magnetic>
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z" /></svg>
-          <span>
-            <strong>{ar ? 'اطلب أو اسأل على واتساب' : 'Order or ask on WhatsApp'}</strong>
-            <span dir="ltr">{WHATSAPP_DISPLAY}</span>
+          <span className="footer__wa-ico">
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z" /></svg>
+          </span>
+          <span className="footer__wa-txt">
+            <strong>{ar ? 'اطلب على واتساب' : 'Order on WhatsApp'}</strong>
+            <span>{ar ? 'أو اسألنا عن أي حاجة، بنرد في نفس اليوم' : 'Or ask us anything, we reply the same day'}</span>
+          </span>
+          <span className="footer__wa-go" aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 20 20" style={{ transform: ar ? 'scaleX(-1)' : undefined }}><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
         </a>
       </div>
@@ -71,7 +76,7 @@ export function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="footer__mark" aria-hidden><Split as="p" text={ar ? 'خيرات الواحة' : 'Qawafel'} /></div>
+      <div className="footer__mark" aria-hidden><Split as="p" text={ar ? 'قوافل' : 'Qawafel'} /></div>
 
       <div className="container footer__bottom">
         <span>© {ar ? '٢٠٢٦ قوافل' : '2026 Qawafel'}</span>

@@ -4,6 +4,7 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react';
 const DIMS: Record<string, [number, number]> = {
   dates: [1372, 1372], honey: [1372, 1372], oil: [1372, 1372], house: [1331, 1996],
   'guide-basket': [1024, 1536], 'guide-point': [1024, 1536], 'guide-pour-oil': [1024, 1536], 'guide-tea': [1536, 1024], hero: [1536, 1024],
+  'cut-dates': [938, 852], 'cut-honey': [840, 677], 'cut-oil': [892, 952],
 };
 /** Scenes that sit on the floor are anchored to the bottom edge, so the rug never floats. */
 const POS: Record<string, string> = {
@@ -14,7 +15,7 @@ export function Photo({ name, alt, sizes = '(max-width: 860px) 50vw, 33vw', prio
 }) {
   const [w, h] = DIMS[name] ?? [1200, 1200];
   return (
-    <div className={`photo ${className}`} style={style}>
+    <div className={`photo ${name.startsWith('cut-') ? 'photo--cut' : ''} ${className}`} style={style}>
       <img
         src={`/img/${name}-960.webp`}
         srcSet={`/img/${name}-480.webp 480w, /img/${name}-960.webp 960w, /img/${name}-1600.webp 1600w`}
@@ -35,7 +36,7 @@ export function Logo({ height = 52 }: { height?: number }) {
   return <img src="/brand/logo.svg" alt="قوافل Qawafel" width={Math.round((904 / 866) * height)} height={height} />;
 }
 
-/* Siwa motifs — vector, also used as "stitch" line art. */
+/* Brand motifs — vector, also used as "stitch" line art. */
 const dia = (cx: number, cy: number, r: number) => `M${cx} ${cy - r} L${cx + r} ${cy} L${cx} ${cy + r} L${cx - r} ${cy} Z`;
 
 export function MotifKhatem({ size = 20, className }: { size?: number; className?: string }) {

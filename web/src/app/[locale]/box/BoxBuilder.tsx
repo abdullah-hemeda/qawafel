@@ -212,7 +212,7 @@ export function BoxBuilder({ locale }: { locale: Locale }) {
             <label className="switch">
               <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} />
               <span className="switch__ui" aria-hidden />
-              {ar ? 'تغليف بشريط من زخرفة سيوة (مجاني)' : 'Siwan ribbon wrap (free)'}
+              {ar ? 'تغليف بشريط قوافل الملوّن (مجاني)' : 'Qawafel ribbon wrap (free)'}
             </label>
           </section>
         </div>

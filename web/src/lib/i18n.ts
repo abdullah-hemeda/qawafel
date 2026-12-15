@@ -16,8 +16,8 @@ const dict = {
     shopNow: 'تسوّق دلوقتي', buildBox: 'اعمل صندوقك', add: 'أضف للسلة', added: 'اتضافت',
     cod: 'الدفع عند الاستلام', allGov: 'شحن لكل المحافظات',
     heroKicker: 'تمر | عسل | زيت زيتون',
-    heroTitle: 'خيرات الواحة، لحد باب بيتك.',
-    heroSub: 'بنختار كل تمرة وكل برطمان بنفسنا من أصحابها في سيوة وسيناء، ونوصّلهم لك طازة.',
+    heroTitle: 'أطيب التمر والعسل والزيت، لحد باب بيتك.',
+    heroSub: 'بنختار كل تمرة وكل برطمان بنفسنا، ونوصّلهم لك طازة.',
     scrollHint: 'انزل',
   },
   en: {
@@ -26,8 +26,8 @@ const dict = {
     shopNow: 'Shop now', buildBox: 'Build your box', add: 'Add to cart', added: 'Added',
     cod: 'Cash on delivery', allGov: 'Delivery across Egypt',
     heroKicker: 'Dates | Honey | Olive oil',
-    heroTitle: 'The oasis harvest, to your door.',
-    heroSub: 'We pick every date and every jar ourselves, from the people who grow them in Siwa and Sinai.',
+    heroTitle: 'The finest dates, honey and oil, to your door.',
+    heroSub: 'We pick every date and every jar ourselves, and deliver them fresh.',
     scrollHint: 'Scroll',
   },
 } as const;
