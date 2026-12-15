@@ -1,0 +1,40 @@
+{
+  "_note": "دي بيانات المنتجات زي ما العميل بعتها بالظبط. الأسعار والأحجام والوصف والأسماء الإنجليزي لسه محتاجين من العميل (قيمتها null).",
+  "categories": [
+    {
+      "id": "dates",
+      "name": "التمور",
+      "products": [
+        { "id": "siwi", "name": "السيوي أو الصعيدي", "origin": "سيوة", "group": "مصري", "price": null, "sizes": null, "name_en": null },
+        { "id": "ajwa", "name": "عجوة المدينة", "origin": "السعودية", "group": "سعودي", "price": null, "sizes": null, "name_en": null },
+        { "id": "sukkari-rutab", "name": "الرطب السكري", "origin": "السعودية", "group": "سعودي", "price": null, "sizes": null, "name_en": null },
+        { "id": "mufattal", "name": "المفتل الملكي", "origin": "السعودية", "group": "سعودي", "price": null, "sizes": null, "name_en": null },
+        { "id": "safawi", "name": "الصفاوي", "origin": "السعودية", "group": "سعودي", "price": null, "sizes": null, "name_en": null },
+        { "id": "saqei", "name": "الصقعي", "origin": "السعودية", "group": "سعودي", "price": null, "sizes": null, "name_en": null },
+        { "id": "medjool", "name": "المجدول المصري", "origin": "مصر", "group": "مصري", "price": null, "sizes": null, "name_en": null }
+      ]
+    },
+    {
+      "id": "honey",
+      "name": "العسل",
+      "products": [
+        { "id": "barseem", "name": "برسيم", "origin": null, "price": null, "sizes": null, "name_en": null },
+        { "id": "mawaleh", "name": "موالح", "origin": null, "price": null, "sizes": null, "name_en": null },
+        { "id": "nigella", "name": "حبة البركة", "origin": null, "price": null, "sizes": null, "name_en": null },
+        { "id": "sidr", "name": "سدر", "origin": null, "price": null, "sizes": null, "name_en": null },
+        { "id": "athl", "name": "أثل", "origin": null, "price": null, "sizes": null, "name_en": null },
+        { "id": "nuts", "name": "عسل مكسرات", "origin": null, "price": null, "sizes": null, "name_en": null },
+        { "id": "comb", "name": "شمع عسل", "origin": null, "price": null, "sizes": null, "name_en": null }
+      ]
+    },
+    {
+      "id": "oil",
+      "name": "زيت الزيتون",
+      "origin": "سيناء وسيوة",
+      "products": [
+        { "id": "virgin", "name": "بكر", "origin": "سيناء وسيوة", "price": null, "sizes": null, "name_en": null },
+        { "id": "extra-virgin", "name": "بكر ممتاز", "origin": "سيناء وسيوة", "price": null, "sizes": null, "name_en": null }
+      ]
+    }
+  ]
+}
