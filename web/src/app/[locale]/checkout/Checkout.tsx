@@ -25,7 +25,7 @@ export function Checkout({ locale }: { locale: Locale }) {
   if (lines.length === 0)
     return (
       <div className="stack" style={{ alignItems: 'center', gap: 16, paddingBlock: 64, textAlign: 'center' }}>
-        <Photo name="guide-basket" alt="" style={{ width: 200, aspectRatio: '.83' }} sizes="200px" />
+        <Photo name="guide-basket" alt="" style={{ width: 124, aspectRatio: '1018 / 2406' }} sizes="124px" />
         <h1 className="h1">{ar ? 'السلة فاضية' : 'Your cart is empty'}</h1>
         <Link href={`/${locale}/shop`} className="btn btn--primary btn--l">{ar ? 'تسوّق دلوقتي' : 'Shop now'}</Link>
       </div>

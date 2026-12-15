@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Photo } from '@/components/ui';
+import { Photo, Say } from '@/components/ui';
 import { postBySlug, posts } from '@/lib/blog';
 import { bySlug } from '@/lib/catalog';
 import { locales, money, num, type Locale } from '@/lib/i18n';
@@ -43,8 +43,8 @@ export default async function Article({ params }: { params: Promise<{ locale: Lo
               <p>{post.body[locale][i]}</p>
               {i === 0 && (
                 <aside className="tip">
-                  <Photo name="guide-basket" alt="" className="tip__img" sizes="64px" />
-                  <div><strong style={{ color: 'var(--rust)' }}>{ar ? 'نصيحة الدليل' : "Guide's tip"}</strong><p style={{ margin: 0 }}>{post.tip[locale]}</p></div>
+                  <Photo name="guide-q-heart" alt="" className="tip__img" sizes="96px" />
+                  <Say tail="start" who={ar ? 'نصيحة الدليل' : "Guide's tip"}><p>{post.tip[locale]}</p></Say>
                 </aside>
               )}
               {i === 1 && (

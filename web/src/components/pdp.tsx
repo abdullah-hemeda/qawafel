@@ -8,7 +8,7 @@ import { inCategory, type Product } from '@/lib/catalog';
 import { money, num, t, type Locale } from '@/lib/i18n';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { flyToCart } from './motion/Motion';
-import { Photo } from './ui';
+import { Photo, Say } from './ui';
 
 type T = { ar: string; en: string };
 const GUIDE: Record<Product['category'], string> = { dates: 'guide-q-taste', honey: 'guide-q-taste-honey', oil: 'guide-q-taste-oil' };
@@ -113,10 +113,9 @@ export function Gallery({ p, locale, specs }: { p: Product; locale: Locale; spec
         </div>
 
         <div className={`pg__slide pg__panel pg__tip ${i === 3 ? 'is-on' : ''}`} aria-hidden={i !== 3}>
-          <div className="pg__bubble">
-            <span className="pg__who">{ar ? 'نصيحة الدليل' : "The guide's tip"}</span>
+          <Say className="pg__bubble" tail="end" who={ar ? 'نصيحة الدليل' : "The guide's tip"}>
             <p>{TIP[c][locale]}</p>
-          </div>
+          </Say>
           <Photo name={GUIDE[c]} alt="" className="pg__guide" sizes="300px" />
         </div>
       </div>

@@ -6,7 +6,7 @@ import { useCart } from '@/lib/cart';
 import { bySlug, CATEGORY_META, categories, type CategoryId } from '@/lib/catalog';
 import { money, num, type Locale } from '@/lib/i18n';
 import { flyToCart, reduced } from '../motion/Motion';
-import { Photo } from '../ui';
+import { Photo, Say, SayDots } from '../ui';
 
 type L = { ar: string; en: string };
 type Opt = { id: string; label: L; say: L };
@@ -175,11 +175,10 @@ export function TasteFinder({ locale }: { locale: Locale }) {
     <div ref={root} className={`tq is-${talk.mood ?? 'talk'}`} style={{ ['--tint' as string]: meta?.tint ?? '#F4E6D2', ['--dot' as string]: meta?.color ?? 'var(--rust)' }}>
       <aside className="tq__stage" aria-live="polite">
         <div className="tq__arch" aria-hidden />
-        <div className="tq__bubble">
-          <span className="tq__who"><i aria-hidden />{ar ? 'دليل قوافل' : 'Qawafel guide'}</span>
+        <Say className="tq__bubble" who={ar ? 'دليل قوافل' : 'Qawafel guide'}>
           <p key={talk.say.en}>{talk.say[locale]}</p>
-          {phase === 'wait' && <span className="tq__dots" aria-hidden><i /><i /><i /></span>}
-        </div>
+          {phase === 'wait' && <SayDots />}
+        </Say>
         <div className="tq__poses" aria-hidden>
           {(warm ? POSES : POSES.slice(0, 1)).map((n) => (
             <Photo key={n} name={n} alt="" priority={warm} className={`tq__pose ${talk.pose === n ? 'is-on' : ''}`} sizes="(max-width: 860px) 30vw, 300px" />

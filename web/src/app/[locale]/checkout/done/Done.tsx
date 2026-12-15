@@ -14,7 +14,7 @@ export function Done({ locale }: { locale: Locale }) {
   const steps = ar ? ['تم استلام الطلب', 'تأكيد بالتليفون', 'في الطريق', 'وصل'] : ['Order received', 'Phone confirmation', 'On the way', 'Delivered'];
   return (
     <div className="stack" style={{ alignItems: 'center', textAlign: 'center', gap: 20, paddingBlock: 32, maxWidth: 520, marginInline: 'auto' }}>
-      <Photo name="guide-basket" alt="" style={{ width: 240, aspectRatio: '.83', borderRadius: 28 }} sizes="240px" priority />
+      <Photo name="guide-basket" alt="" style={{ width: 140, aspectRatio: '1018 / 2406' }} sizes="140px" priority />
       <h1 className="display-l">{ar ? 'وصلنا طلبك، شكرًا!' : 'Thank you, your order is in!'}</h1>
       {id && <p className="body-l" style={{ margin: 0 }}>{ar ? 'رقم الطلب' : 'Order no.'} <strong dir="ltr">#{id}</strong></p>}
       <p className="body-l">{ar ? 'هنكلمك خلال ٢٤ ساعة نأكد معاك ونشحن.' : "We'll call within 24 hours to confirm and ship."}</p>

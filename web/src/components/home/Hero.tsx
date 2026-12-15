@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { type Locale } from '@/lib/i18n';
 import { reduced } from '../motion/Motion';
-import { MotifKhatem } from '../ui';
+import { Say, SayDots } from '../ui';
 
 type L = { ar: string; en: string };
 
@@ -37,7 +37,7 @@ const ASK: { q: L; a: L }[] = [
   },
 ];
 
-const HELLO: L = { ar: 'أهلًا بيك في قوافل! اسألني أي حاجة، أو اختار سؤال من دول.', en: 'Welcome to Qawafel! Ask me anything, or pick a question.' };
+const HELLO: L = { ar: 'أهلًا بيك في قوافل! اختار أي سؤال من دول، وأنا أجاوبك على طول.', en: "Welcome to Qawafel! Pick a question and I'll answer right away." };
 
 /**
  * Hero: the promise on one side; the guide and his camel on the other.
@@ -125,13 +125,9 @@ export function Hero({ locale }: { locale: Locale }) {
             width={HERO_W} height={HERO_H} fetchPriority="high"
           />
           {(say || typing) && (
-            <div className="hl__say" key={sayKey} aria-live="polite">
-              <span className="hl__say-band" aria-hidden />
-              <span className="hl__say-who"><MotifKhatem size={22} />{ar ? 'دليل قوافل' : 'Qawafel guide'}</span>
-              {typing
-                ? <span className="hl__dots" role="status" aria-label={ar ? 'بيكتب' : 'Typing'}><i /><i /><i /></span>
-                : <p>{say![locale]}</p>}
-            </div>
+            <Say key={sayKey} live className="hl__say" tail="end" who={ar ? 'دليل قوافل' : 'Qawafel guide'}>
+              {typing ? <SayDots label={ar ? 'بيكتب' : 'Typing'} /> : <p>{say![locale]}</p>}
+            </Say>
           )}
         </div>
       </div>

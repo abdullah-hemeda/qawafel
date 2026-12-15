@@ -56,7 +56,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
 
         {lines.length === 0 ? (
           <div className="stack" style={{ gap: 16, alignItems: 'center', textAlign: 'center', paddingBlock: 32 }}>
-            <Photo name="guide-basket" alt="" style={{ width: 180, aspectRatio: '.83' }} sizes="180px" />
+            <Photo name="guide-basket" alt="" style={{ width: 108, aspectRatio: '1018 / 2406' }} sizes="108px" />
             <p className="body-l">{ar ? 'السلة لسه فاضية.' : 'Your cart is empty.'}</p>
             <Link href={`/${locale}/shop`} className="btn btn--primary" onClick={() => setOpen(false)}>{ar ? 'تسوّق دلوقتي' : 'Shop now'}</Link>
           </div>
@@ -127,6 +127,7 @@ export function AddedToast({ locale }: { locale: Locale }) {
     <div className={`toast ${item ? 'is-on' : ''}`} role="status" aria-live="polite">
       {p && item && (
         <div className="toast__in" key={item.k}>
+          <span className="say__band" aria-hidden />
           <Photo name={p.image} alt="" className="toast__img" sizes="56px" />
           <div className="stack" style={{ minWidth: 0, flex: 1 }}>
             <strong>{ar ? 'اتضاف للسلة' : 'Added to cart'}</strong>

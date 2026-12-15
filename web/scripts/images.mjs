@@ -9,7 +9,9 @@ const jobs = [
 ];
 for (const [src, name] of jobs) {
   for (const w of [480, 960, 1600]) {
-    await sharp(src).resize({ width: w, withoutEnlargement: true }).webp({ quality: 82, alphaQuality: 90 }).toFile(`${out}/${name}-${w}.webp`);
+    // The guide is the face of the brand: keep him crisp.
+    const q = name.startsWith('guide-') ? { quality: 90, alphaQuality: 100, smartSubsample: true, effort: 6 } : { quality: 82, alphaQuality: 90 };
+    await sharp(src).resize({ width: w, withoutEnlargement: true, kernel: 'lanczos3' }).webp(q).toFile(`${out}/${name}-${w}.webp`);
   }
   const m = await sharp(src).metadata();
   console.log(name, m.width, m.height);
