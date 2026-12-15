@@ -71,6 +71,22 @@ export function Hero({ locale }: { locale: Locale }) {
     return () => { ctx.revert(); clearTimeout(timer.current); };
   }, []);
 
+  // Keep the speech card just under the title's first line, so the two never overlap.
+  useEffect(() => {
+    const el = root.current;
+    const art = el?.querySelector<HTMLElement>('.hl__art');
+    const l1 = el?.querySelector<HTMLElement>('.hl__title .ln');
+    if (!el || !art || !l1) return;
+    const place = () => {
+      const a = art.getBoundingClientRect(), t = l1.getBoundingClientRect();
+      art.style.setProperty('--say-top', `${Math.round(Math.max(a.height * 0.1, t.bottom - a.top + 14))}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const ask = (i: number) => {
     setActive(i);
     clearTimeout(timer.current);
