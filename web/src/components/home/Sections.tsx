@@ -37,7 +37,7 @@ export function Marquee({ items }: { items: string[] }) {
             {items.map((m, i) => (
               <Fragment key={i}>
                 <span className={i % 2 ? 'is-alt' : ''}>{m}</span>
-                <svg width="22" height="22" viewBox="0 0 20 20"><path d="M10 1 19 10 10 19 1 10Z" fill="var(--amber)" /></svg>
+                <svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 1 19 10 10 19 1 10Z" fill="var(--amber)" /></svg>
               </Fragment>
             ))}
           </div>
@@ -117,53 +117,48 @@ export function CategoryPanels({ locale }: { locale: Locale }) {
 
 /* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
-/* Bestsellers: a native horizontal rail (swipe, trackpad, or the arrows). No scroll-jacking. */
+/* Bestsellers: vertical scroll drives a horizontal rail (desktop). Native swipe on mobile. */
 export function BestRail({ locale, title, kicker }: { locale: Locale; title: string; kicker: string }) {
+  const ref = useRef<HTMLElement>(null);
   const rail = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
   const best = products.filter((p) => p.best);
   const ar = locale === 'ar';
   useEffect(() => {
-    const r = rail.current;
-    if (!r) return;
-    const upd = () => {
-      const max = r.scrollWidth - r.clientWidth;
-      const p = max > 0 ? Math.abs(r.scrollLeft) / max : 0;
-      if (bar.current) bar.current.style.transform = `scaleX(${0.08 + p * 0.92})`;
-    };
-    upd();
-    r.addEventListener('scroll', upd, { passive: true });
-    return () => r.removeEventListener('scroll', upd);
+    const el = ref.current, r = rail.current;
+    if (!el || !r || reduced() || matchMedia('(max-width: 860px)').matches) return;
+    const ctx = gsap.context(() => {
+      const dist = () => Math.max(0, r.scrollWidth - r.clientWidth);
+      el.style.height = `calc(100vh + ${dist()}px)`;
+      gsap.to(r.querySelector('.rail__track'), {
+        x: () => (document.dir === 'rtl' ? dist() : -dist()),
+        ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true },
+      });
+      gsap.fromTo(el.querySelector('.rail__bar > span'), { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
+    }, el);
+    return () => { ctx.revert(); el.style.height = ''; };
   }, []);
-  const nudge = (d: 1 | -1) => {
-    const r = rail.current;
-    if (!r) return;
-    const step = (r.querySelector('.rail__item') as HTMLElement | null)?.offsetWidth ?? 320;
-    r.scrollBy({ left: d * (step + 20) * 2 * (ar ? -1 : 1), behavior: 'smooth' });
-  };
   return (
-    <section className="rail">
-      <div className="container rail__head">
-        <div>
-          <p className="kicker">{kicker}</p>
-          <h2 className="h1">{title}</h2>
+    <section ref={ref} className="rail">
+      <div className="rail__stage">
+        <div className="container rail__head">
+          <div>
+            <p className="kicker">{kicker}</p>
+            <h2 className="h1">{title}</h2>
+          </div>
+          <div className="rail__bar" aria-hidden><span /></div>
         </div>
-        <div className="rail__ctrl">
-          <div className="rail__bar" aria-hidden><span ref={bar} /></div>
-          <button type="button" className="rail__btn" onClick={() => nudge(-1)} aria-label={ar ? 'السابق' : 'Previous'}><Arrow ar={!ar} /></button>
-          <button type="button" className="rail__btn" onClick={() => nudge(1)} aria-label={ar ? 'التالي' : 'Next'}><Arrow ar={ar} /></button>
-        </div>
-      </div>
-      <div className="rail__view" ref={rail}>
-        <div className="rail__track">
-          {best.map((p) => (
-            <div key={p.slug} className="rail__item"><ProductCard p={p} locale={locale} sizes="320px" /></div>
-          ))}
-          <Link href={`/${locale}/shop`} className="rail__more" data-cursor={ar ? 'الكل' : 'All'}>
-            <span className="h2">{ar ? 'شوف كل المنتجات' : 'See all products'}</span>
-            <span className="cat__arrow" aria-hidden><Arrow ar={ar} /></span>
-            <span className="caption">{ar ? `${num(products.length, locale)} منتج` : `${products.length} products`}</span>
-          </Link>
+        <div className="rail__view" ref={rail}>
+          <div className="rail__track">
+            {best.map((p) => (
+              <div key={p.slug} className="rail__item"><ProductCard p={p} locale={locale} sizes="320px" /></div>
+            ))}
+            <Link href={`/${locale}/shop`} className="rail__more" data-cursor={ar ? 'الكل' : 'All'}>
+              <span className="h2">{ar ? 'شوف كل المنتجات' : 'See all products'}</span>
+              <span className="cat__arrow" aria-hidden><Arrow ar={ar} /></span>
+              <span className="caption">{ar ? `${num(products.length, locale)} منتج` : `${products.length} products`}</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>
@@ -213,49 +208,81 @@ export function BoxFill({ locale }: { locale: Locale }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Story: steps advance on their own while the section is on screen; each step can be picked. */
-export function Story({ locale, steps }: { locale: Locale; steps: { h: string; p: string; img: string }[] }) {
+/* Journey: pinned; the scroll walks through the steps. The guide changes pose, the disc changes colour and turns. */
+type T2 = { ar: string; en: string };
+const JOURNEY: { pose: string; prop: string; color: string; h: T2; p: T2 }[] = [
+  { pose: 'guide-point', prop: 'cut-dates', color: '#F2DCC2', h: { ar: 'بنلف على المزارع', en: 'We visit the farms' }, p: { ar: 'قبل كل موسم بنزور النخل والمناحل والمعاصر، ونقعد مع أصحابها. اللي مش مقتنعين بيه مش بنشتري منه.', en: 'Before every season we visit the palms, hives and presses and sit with their owners. If we are not convinced, we do not buy.' } },
+  { pose: 'guide-camel', prop: 'cut-honey', color: '#EBD2AC', h: { ar: 'بنستنى الوقت الصح', en: 'We wait for the right time' }, p: { ar: 'التمر بيتقطف لما يستوي على النخلة، والعسل بيتفرز لما الشمع يقفل عليه. مفيش استعجال.', en: 'Dates are picked when they ripen on the palm, honey is spun once the comb is capped. No rushing.' } },
+  { pose: 'guide-basket', prop: 'cut-dates', color: '#F4E3C4', h: { ar: 'بنفرز بإيدينا', en: 'We sort by hand' }, p: { ar: 'كل دفعة بتتفرز حبة حبة. الحبة المكسورة أو الناشفة زيادة مبتدخلش العلبة.', en: 'Every batch is sorted one by one. Broken or over-dry dates never make it into the box.' } },
+  { pose: 'guide-tea', prop: 'cut-honey', color: '#E8DCC6', h: { ar: 'بندوق قبل ما نبيع', en: 'We taste before we sell' }, p: { ar: 'بنقعد ندوق كل دفعة مع كوباية شاي، والعسل بنتأكد إنه طبيعي قبل ما يتعبى.', en: 'Each batch gets tasted over a glass of tea, and every honey is checked before it is jarred.' } },
+  { pose: 'guide-pour-oil', prop: 'cut-oil', color: '#DFE6D2', h: { ar: 'بنعبّي في نفس اليوم', en: 'We pack the same day' }, p: { ar: 'علب نضيفة ومقفولة كويس، ومكتوب عليها تاريخ التعبئة علشان توصلك طازة.', en: 'Clean, tightly sealed jars with the packing date on them, so it reaches you fresh.' } },
+  { pose: 'guide-three', prop: 'cut-dates', color: '#F1DABF', h: { ar: 'ونوصّلها لحد عندك', en: 'And bring it to your door' }, p: { ar: 'بنكلمك نأكد الطلب، والمندوب بيوصل في يوم لـ ٦ أيام، وتدفع لما تستلم.', en: 'We call to confirm, the courier arrives in 1 to 6 days, and you pay on delivery.' } },
+];
+
+export function Journey({ locale, id = 'story' }: { locale: Locale; id?: string }) {
   const ref = useRef<HTMLElement>(null);
   const [cur, setCur] = useState(0);
-  const [live, setLive] = useState(false);
-  const [hold, setHold] = useState(false);
+  const ar = locale === 'ar';
+  const n = JOURNEY.length;
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.45 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!live || hold || reduced()) return;
-    const id = setTimeout(() => setCur((c) => (c + 1) % steps.length), 3800);
-    return () => clearTimeout(id);
-  }, [live, hold, cur, steps.length]);
+    if (!el || reduced() || matchMedia('(max-width: 860px)').matches) return;
+    const ctx = gsap.context(() => {
+      const st = { trigger: el, start: 'top top', end: 'bottom bottom' };
+      ScrollTrigger.create({ ...st, onUpdate: (s) => setCur(Math.min(n - 1, Math.floor(s.progress * n * 0.999))) });
+      gsap.to(el.querySelector('.jr__disc'), { rotate: 140, ease: 'none', scrollTrigger: { ...st, scrub: 0.6 } });
+      gsap.fromTo(el.querySelector('.jr__bar > span'), { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { ...st, scrub: true } });
+      el.querySelectorAll<HTMLElement>('.jr__dia').forEach((d, k) => {
+        gsap.fromTo(d, { y: 80 * (k % 2 ? 1 : -1) }, { y: -120 * (k % 2 ? 1 : -1), rotate: 90, ease: 'none', scrollTrigger: { ...st, scrub: 0.8 } });
+      });
+    }, el);
+    return () => ctx.revert();
+  }, [n]);
+  const two = (k: number) => num(k, locale).padStart(2, ar ? '٠' : '0');
   return (
-    <section ref={ref} className={`story ${live && !hold ? 'is-live' : ''}`} id="story" style={{ ['--n' as string]: steps.length, ['--p' as string]: steps.length > 1 ? cur / (steps.length - 1) : 1 }} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
-      <div className="story__stage container">
-        <div className="story__pics">
-          {steps.map((s, i) => (
-            <Photo key={s.img} name={s.img} alt="" className={`story__pic ${i === cur ? 'is-on' : ''}`} sizes="(max-width: 860px) 90vw, 560px" />
-          ))}
-        </div>
-        <div className="story__copy">
-          <p className="kicker">{locale === 'ar' ? 'حكايتنا' : 'Our story'}</p>
-          <h2 className="h1">{locale === 'ar' ? 'إزاي بنختار؟' : 'How we choose'}</h2>
-          <div className="story__steps">
-            <div className="story__line" aria-hidden><span /></div>
-            {steps.map((s, i) => (
-              <button type="button" key={s.h} className={`story__step ${i === cur ? 'is-on' : ''} ${i < cur ? 'is-done' : ''}`} onClick={() => setCur(i)} aria-pressed={i === cur}>
-                <span className="story__n">{num(i + 1, locale)}</span>
-                <span className="story__txt">
-                  <span className="story__h">{s.h}</span>
-                  <span className="story__p">{s.p}</span>
-                </span>
-              </button>
+    <section ref={ref} className="jr" id={id} style={{ ['--n' as string]: n, ['--c' as string]: JOURNEY[cur].color }}>
+      <div className="jr__stage container">
+        <div className="jr__copy">
+          <p className="kicker">{ar ? 'رحلة كل علبة' : 'The journey of every jar'}</p>
+          <h2 className="h1">{ar ? 'من الأرض لحد بابك' : 'From the land to your door'}</h2>
+          <div className="jr__now" aria-live="polite">
+            {JOURNEY.map((s, k) => (
+              <div key={k} className={`jr__step ${k === cur ? 'is-on' : ''} ${k < cur ? 'is-past' : ''}`} aria-hidden={k !== cur}>
+                <h3>{s.h[locale]}</h3>
+                <p>{s.p[locale]}</p>
+              </div>
             ))}
           </div>
+          <div className="jr__meta">
+            <span className="jr__count"><strong>{two(cur + 1)}</strong> / {two(n)}</span>
+            <span className="jr__bar"><span /></span>
+          </div>
+        </div>
+        <div className="jr__visual" aria-hidden>
+          <div className="jr__disc"><span className="jr__orbit" /></div>
+          {[0, 1, 2, 3].map((k) => (
+            <svg key={k} className={`jr__dia jr__dia--${k}`} viewBox="0 0 20 20"><path d="M10 1 19 10 10 19 1 10Z" /></svg>
+          ))}
+          {JOURNEY.map((s, k) => (
+            <div key={k} className={`jr__scene ${k === cur ? 'is-on' : ''} ${k < cur ? 'is-past' : ''}`}>
+              <Photo name={s.prop} alt="" className="jr__prop" sizes="220px" />
+              <Photo name={s.pose} alt="" className="jr__pose" sizes="(max-width: 860px) 70vw, 520px" />
+            </div>
+          ))}
         </div>
       </div>
+      <ol className="jr__list container">
+        {JOURNEY.map((s, k) => (
+          <li key={k} style={{ ['--c' as string]: s.color }}>
+            <Photo name={s.pose} alt="" className="jr__list-img" sizes="40vw" />
+            <div>
+              <span className="jr__count">{two(k + 1)}</span>
+              <h3>{s.h[locale]}</h3>
+              <p>{s.p[locale]}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

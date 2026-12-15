@@ -9,19 +9,115 @@ import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { flyToCart } from './motion/Motion';
 import { Photo } from './ui';
 
+type T = { ar: string; en: string };
 const GUIDE: Record<Product['category'], string> = { dates: 'guide-basket', honey: 'guide-tea', oil: 'guide-pour-oil' };
 
-export function Gallery({ p, locale }: { p: Product; locale: Locale }) {
-  const imgs = [p.image, GUIDE[p.category], 'guide-point'];
+/* Approximate values from general nutrition tables; TEMPORARY until the client confirms per product. */
+const FACTS: Record<Product['category'], { per: T; items: { v: T; l: T; c: string }[]; note: T }> = {
+  dates: { per: { ar: 'لكل ١٠٠ جم تقريبًا', en: 'Per 100 g, approx.' }, note: { ar: 'سكر طبيعي من التمرة نفسها، من غير أي إضافات.', en: 'Natural sugar from the fruit itself, nothing added.' }, items: [
+    { v: { ar: '٢٨٠', en: '280' }, l: { ar: 'سعر حراري', en: 'kcal' }, c: 'var(--amber)' },
+    { v: { ar: '٧ جم', en: '7 g' }, l: { ar: 'ألياف', en: 'Fibre' }, c: 'var(--green)' },
+    { v: { ar: '٦٥٠ مجم', en: '650 mg' }, l: { ar: 'بوتاسيوم', en: 'Potassium' }, c: 'var(--rust)' },
+    { v: { ar: '٠٫٤ جم', en: '0.4 g' }, l: { ar: 'دهون', en: 'Fat' }, c: 'var(--caramel)' },
+  ] },
+  honey: { per: { ar: 'لكل معلقة كبيرة (٢١ جم) تقريبًا', en: 'Per tablespoon (21 g), approx.' }, note: { ar: 'عسل طبيعي، مش متسخن ومفيهوش سكر مضاف.', en: 'Raw honey, never heated, no added sugar.' }, items: [
+    { v: { ar: '٦٤', en: '64' }, l: { ar: 'سعر حراري', en: 'kcal' }, c: 'var(--amber)' },
+    { v: { ar: '١٧ جم', en: '17 g' }, l: { ar: 'سكريات طبيعية', en: 'Natural sugars' }, c: 'var(--caramel)' },
+    { v: { ar: 'صفر', en: '0' }, l: { ar: 'سكر مضاف', en: 'Added sugar' }, c: 'var(--green)' },
+    { v: { ar: 'صفر', en: '0' }, l: { ar: 'دهون', en: 'Fat' }, c: 'var(--rust)' },
+  ] },
+  oil: { per: { ar: 'لكل معلقة كبيرة (١٤ جم) تقريبًا', en: 'Per tablespoon (14 g), approx.' }, note: { ar: 'معصور على البارد، فبيحتفظ بطعم الزيتون وفوايده.', en: 'Cold-pressed, so it keeps the olive taste and goodness.' }, items: [
+    { v: { ar: '١١٩', en: '119' }, l: { ar: 'سعر حراري', en: 'kcal' }, c: 'var(--amber)' },
+    { v: { ar: '١٠ جم', en: '10 g' }, l: { ar: 'دهون مفيدة', en: 'Good fats' }, c: 'var(--green)' },
+    { v: { ar: '١٣٪', en: '13%' }, l: { ar: 'فيتامين E', en: 'Vitamin E' }, c: 'var(--rust)' },
+    { v: { ar: 'صفر', en: '0' }, l: { ar: 'كوليسترول', en: 'Cholesterol' }, c: 'var(--caramel)' },
+  ] },
+};
+const VS: Record<Product['category'], { them: T; rows: [T, T][] }> = {
+  dates: { them: { ar: 'حلويات جاهزة', en: 'Packaged sweets' }, rows: [
+    [{ ar: 'سكر طبيعي', en: 'Natural sugar' }, { ar: 'سكر مضاف', en: 'Added sugar' }],
+    [{ ar: 'فيه ألياف', en: 'Has fibre' }, { ar: 'تقريبًا من غير ألياف', en: 'Almost no fibre' }],
+    [{ ar: 'من غير مواد حافظة', en: 'No preservatives' }, { ar: 'مواد حافظة وألوان', en: 'Preservatives, colours' }],
+  ] },
+  honey: { them: { ar: 'عسل مخلوط', en: 'Blended honey' }, rows: [
+    [{ ar: 'طبيعي ١٠٠٪', en: '100% natural' }, { ar: 'ممكن يتخلط بشربات', en: 'May be cut with syrup' }],
+    [{ ar: 'مش متسخن', en: 'Never heated' }, { ar: 'متسخن علشان يفضل سايل', en: 'Heated to stay runny' }],
+    [{ ar: 'من منحل معروف', en: 'From a known apiary' }, { ar: 'مصدره مش معروف', en: 'Unknown source' }],
+  ] },
+  oil: { them: { ar: 'زيت طعام عادي', en: 'Regular cooking oil' }, rows: [
+    [{ ar: 'معصور على البارد', en: 'Cold-pressed' }, { ar: 'متكرر بالحرارة', en: 'Heat-refined' }],
+    [{ ar: 'مضادات أكسدة طبيعية', en: 'Natural antioxidants' }, { ar: 'بتضيع في التكرير', en: 'Lost in refining' }],
+    [{ ar: 'طعم زيتون حقيقي', en: 'Real olive taste' }, { ar: 'من غير طعم', en: 'No taste' }],
+  ] },
+};
+const TIP: Record<Product['category'], T> = {
+  dates: { ar: 'خليه في علبة مقفولة في التلاجة، ولو عايز تخزنه سنة حطه في الفريزر. وطلّعه قبل ما تاكله بربع ساعة.', en: 'Keep it sealed in the fridge, or freeze it for a year. Take it out 15 minutes before eating.' },
+  honey: { ar: 'متحطوش في التلاجة. ولو جمد، حط البرطمان في مية دافية وهيرجع زي ما كان.', en: 'Never in the fridge. If it crystallises, stand the jar in warm water.' },
+  oil: { ar: 'بعيد عن الشمس والبوتاجاز، واقفل الإزازة كويس بعد كل استخدام.', en: 'Away from sunlight and the stove, and close the bottle well after each use.' },
+};
+
+export function Gallery({ p, locale, specs }: { p: Product; locale: Locale; specs: { label: string; value: string }[] }) {
+  const ar = locale === 'ar';
+  const c = p.category;
   const [i, setI] = useState(0);
-  const alts = locale === 'ar' ? [p.name.ar, 'الدليل', 'الدليل'] : [p.name.en, 'The guide', 'The guide'];
+  const f = FACTS[c], vs = VS[c];
+  const slides = [
+    { key: 'photo', label: p.name[locale] },
+    { key: 'facts', label: ar ? 'القيمة الغذائية' : 'Nutrition' },
+    { key: 'vs', label: ar ? 'مقارنة' : 'Compare' },
+    { key: 'tip', label: ar ? 'نصيحة الدليل' : "Guide's tip" },
+  ];
   return (
     <>
-      <Photo name={imgs[i]} alt={alts[i]} className="pdp__main" priority sizes="(max-width: 960px) 92vw, 600px" />
-      <div className="pdp__thumbs" role="group" aria-label={locale === 'ar' ? 'الصور' : 'Images'}>
-        {imgs.map((n, k) => (
-          <button key={n} onClick={() => setI(k)} aria-pressed={i === k} aria-label={alts[k]}>
-            <Photo name={n} alt="" sizes="96px" />
+      <div className="pg" data-slide={slides[i].key}>
+        {i === 0 && (
+          <div className="pg__slide pg__photo">
+            <Photo name={p.image} alt={p.name[locale]} className="pdp__main" priority sizes="(max-width: 960px) 92vw, 560px" />
+            <ul className="pg__specs">
+              {specs.map((s, k) => (
+                <li key={s.label} style={{ ['--c' as string]: ['var(--amber)', 'var(--green)', 'var(--rust)'][k % 3] }}><strong>{s.value}</strong><span>{s.label}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {i === 1 && (
+          <div className="pg__slide pg__facts">
+            <p className="pg__kicker">{f.per[locale]}</p>
+            <h3 className="pg__title">{ar ? `إيه اللي في ${p.name.ar}؟` : `What is in ${p.name.en}?`}</h3>
+            <ul>
+              {f.items.map((x) => (
+                <li key={x.l.en} style={{ ['--c' as string]: x.c }}><strong>{x.v[locale]}</strong><span>{x.l[locale]}</span></li>
+              ))}
+            </ul>
+            <p className="pg__note">{f.note[locale]}</p>
+          </div>
+        )}
+        {i === 2 && (
+          <div className="pg__slide pg__vs">
+            <h3 className="pg__title">{ar ? `${p.name.ar} ولا ${vs.them.ar}؟` : `${p.name.en} vs ${vs.them.en}`}</h3>
+            <div className="pg__table">
+              <div className="pg__col pg__col--us">
+                <div className="pg__head"><Photo name={`cut-${c}`} alt="" sizes="120px" /><strong>{ar ? 'قوافل' : 'Qawafel'}</strong></div>
+                {vs.rows.map(([a]) => <p key={a.en}>{a[locale]}</p>)}
+              </div>
+              <div className="pg__col">
+                <div className="pg__head"><span className="pg__blank" /><strong>{vs.them[locale]}</strong></div>
+                {vs.rows.map(([, b]) => <p key={b.en}>{b[locale]}</p>)}
+              </div>
+            </div>
+          </div>
+        )}
+        {i === 3 && (
+          <div className="pg__slide pg__tip">
+            <div className="pg__bubble"><p className="pg__kicker">{ar ? 'نصيحة الدليل' : "The guide's tip"}</p><p>{TIP[c][locale]}</p></div>
+            <Photo name={GUIDE[c]} alt="" className="pg__guide" sizes="320px" />
+          </div>
+        )}
+      </div>
+      <div className="pdp__thumbs" role="group" aria-label={ar ? 'الصور' : 'Images'}>
+        {slides.map((s, k) => (
+          <button key={s.key} onClick={() => setI(k)} aria-pressed={i === k} aria-label={s.label} className={`pg__thumb pg__thumb--${s.key}`}>
+            {s.key === 'photo' ? <Photo name={p.image} alt="" sizes="96px" /> : s.key === 'tip' ? <Photo name={GUIDE[c]} alt="" sizes="96px" /> : <span>{s.label}</span>}
           </button>
         ))}
       </div>

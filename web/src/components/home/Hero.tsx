@@ -10,14 +10,13 @@ import { Photo } from '../ui';
 
 /* Lineup order on screen (the flagship sits in the middle, a little larger). */
 const LINEUP: { id: CategoryId; ratio: number; size: number; depth: number }[] = [
-  { id: 'honey', ratio: 840 / 677, size: 0.82, depth: 14 },
-  { id: 'dates', ratio: 938 / 852, size: 1, depth: 22 },
-  { id: 'oil', ratio: 892 / 952, size: 0.9, depth: 10 },
+  { id: 'honey', ratio: 840 / 677, size: 0.78, depth: 12 },
+  { id: 'dates', ratio: 938 / 852, size: 1, depth: 24 },
+  { id: 'oil', ratio: 892 / 952, size: 0.86, depth: 8 },
 ];
 
 /**
- * Hero: one clear promise, one main action, and the whole range standing together on a table,
- * like a shop window. Every product is a door into its category. No carousel, no scroll-jacking.
+ * Hero: one clear promise, one main action, and the whole range grouped together like a still life. Every product is a door into its category. No carousel, no scroll-jacking.
  */
 export function Hero({ locale }: { locale: Locale }) {
   const ar = locale === 'ar';
@@ -31,9 +30,8 @@ export function Hero({ locale }: { locale: Locale }) {
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
       tl.from(q('.hl__title .ln > span'), { yPercent: 110, duration: 1.2, stagger: 0.08 })
         .from(q('.hl__kicker, .hl__sub, .hl__ctas'), { y: 20, opacity: 0, duration: 0.9, stagger: 0.06 }, 0.2)
-        .from(q('.hl__shelf'), { scaleY: 0.85, opacity: 0, transformOrigin: '50% 100%', duration: 1.2 }, 0.15)
-        .from(q('.hl__img'), { yPercent: 40, opacity: 0, duration: 1.3, stagger: 0.09 }, 0.3)
-        .from(q('.hl__chip, .hl__badge'), { y: 14, opacity: 0, duration: 0.7, stagger: 0.05 }, 0.7);
+        .from(q('.hl__glow'), { scale: 0.6, opacity: 0, duration: 1.6 }, 0.1)
+        .from(q('.hl__img'), { yPercent: 50, scale: 0.85, opacity: 0, duration: 1.4, stagger: { each: 0.1, from: 'center' } }, 0.25);
       if (window.__qIntroDone) tl.play();
       else window.addEventListener('qawafel:intro-done', () => tl.play(), { once: true });
     }, el);
@@ -72,11 +70,8 @@ export function Hero({ locale }: { locale: Locale }) {
       </div>
 
       <div className="hl__stage container">
-        <div className="hl__shelf" aria-hidden>
-          <span className="hl__badge hl__badge--a">{ar ? 'الدفع عند الاستلام' : 'Cash on delivery'}</span>
-          <span className="hl__badge hl__badge--b">{ar ? 'شحن لكل المحافظات' : 'Delivery across Egypt'}</span>
-        </div>
-        <div className="hl__row">
+        <div className="hl__glow" aria-hidden />
+        <div className="hl__group">
           {LINEUP.map((x, i) => {
             const c = categories.find((k) => k.id === x.id)!;
             const min = Math.min(...inCategory(x.id).map(fromPrice));
@@ -84,11 +79,10 @@ export function Hero({ locale }: { locale: Locale }) {
               <Link key={x.id} href={`/${locale}/shop?c=${x.id}`} className={`hl__prod hl__prod--${x.id}`} style={{ ['--s' as string]: x.size }} data-cursor={ar ? 'تسوّق' : 'Shop'}>
                 <span className="hl__float" data-depth={x.depth}>
                   <span className="hl__img" style={{ aspectRatio: x.ratio }}>
-                    <Photo name={`cut-${x.id}`} alt={c.name[locale]} sizes="(max-width: 860px) 40vw, 440px" priority={i === 1} />
+                    <Photo name={`cut-${x.id}`} alt={c.name[locale]} sizes="(max-width: 860px) 45vw, 520px" priority={i === 1} />
                   </span>
                 </span>
-                <span className="hl__ground" aria-hidden />
-                <span className="hl__chip">
+                <span className="hl__tip" aria-hidden>
                   <strong>{c.name[locale]}</strong>
                   <span>{ar ? `من ${money(min, locale)}` : `from ${money(min, locale)}`}</span>
                 </span>

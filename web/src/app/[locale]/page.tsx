@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Hero } from '@/components/home/Hero';
-import { BestRail, BoxFill, CategoryPanels, Manifesto, Marquee, Promise, Story } from '@/components/home/Sections';
+import { BestRail, BoxFill, CategoryPanels, Journey, Manifesto, Marquee, Promise } from '@/components/home/Sections';
 import { TasteFinder } from '@/components/home/TasteFinder';
 import { Photo, SecHead } from '@/components/ui';
 import { posts } from '@/lib/blog';
@@ -33,7 +33,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </section>
 
       <section className="section container" style={{ paddingBlockStart: 0 }}>
-        <SecHead kicker={ar ? 'محتار تختار إيه؟' : 'Not sure what to pick?'} title={ar ? 'قولنا ذوقك، نقولك تاخد إيه' : 'Tell us your taste, we will pick'} sub={ar ? '٣ خطوات بس، وفي الآخر هنقولك أنسب حاجة ليك.' : 'Three quick steps, then we show you the best match.'} />
+        <SecHead kicker={ar ? 'محتار تختار إيه؟' : 'Not sure what to pick?'} title={ar ? 'قولنا ذوقك، نقولك تاخد إيه' : 'Tell us your taste, we will pick'} sub={ar ? 'جاوب على كام سؤال مع دليلنا، وفي الآخر هيطلعلك أنسب حاجة ليك.' : 'Answer a few questions with our guide, and he will reveal your best match.'} />
         <TasteFinder locale={locale} />
       </section>
 
@@ -41,22 +41,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
 
       <BoxFill locale={locale} />
 
-      <Story
-        locale={locale}
-        steps={
-          ar
-            ? [
-                { h: 'بنروح للمزرعة', p: 'بنقعد مع صاحب النخل أو المنحل، ونعرف الموسم كان عامل إزاي قبل ما نشتري حاجة.', img: 'guide-point' },
-                { h: 'بندوق ونفرز', p: 'كل دفعة بندوقها. والحبة اللي مش قد المقام مبتدخلش العلبة.', img: 'guide-basket' },
-                { h: 'بنغلّف ونوصّل', p: 'بنقفل العلبة كويس، وتوصلك في يوم لـ ٦ أيام حسب محافظتك.', img: 'guide-tea' },
-              ]
-            : [
-                { h: 'We visit the farm', p: 'We sit with the grower and hear how the season went before we buy anything.', img: 'guide-point' },
-                { h: 'We taste and sort', p: "Every batch gets tasted. Anything that isn't up to standard stays out of the box.", img: 'guide-basket' },
-                { h: 'We pack and deliver', p: 'Sealed with care, at your door in 1 to 6 days depending on where you live.', img: 'guide-tea' },
-              ]
-        }
-      />
+      <Journey locale={locale} />
 
       <Promise locale={locale} />
 

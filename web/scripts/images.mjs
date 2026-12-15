@@ -1,12 +1,10 @@
-// Converts brand assets to responsive WebP. Guide illustrations use the untouched originals (no padding, no fog).
+// Converts brand assets to responsive WebP. The guide and the products are isolated cut-outs (transparent).
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 const out = 'public/img'; mkdirSync(out, { recursive: true });
 const jobs = [
   ['../assets/padded/product-dates.png', 'dates'], ['../assets/padded/product-honey.png', 'honey'], ['../assets/padded/product-oil.png', 'oil'],
-  ['../assets/padded/siwa-house.png', 'house'], ['../assets/gen/guide-basket.png', 'guide-basket'], ['../assets/gen/guide-point.png', 'guide-point'],
-  ['../assets/gen/guide-pour-oil.png', 'guide-pour-oil'], ['../assets/gen/guide-tea.png', 'guide-tea'],
-  ['../assets/gen/hero-guide-camel.png', 'hero'],
+  ...['basket', 'point', 'pour-oil', 'tea', 'full', 'camel', 'three', 'side', 'back'].map((n) => [`../assets/cut/guide-${n}.png`, `guide-${n}`]),
   ['../assets/cut/product-dates.png', 'cut-dates'], ['../assets/cut/product-honey.png', 'cut-honey'], ['../assets/cut/product-oil.png', 'cut-oil'],
 ];
 for (const [src, name] of jobs) {

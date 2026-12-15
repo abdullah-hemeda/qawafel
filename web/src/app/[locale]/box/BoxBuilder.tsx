@@ -96,8 +96,6 @@ export function BoxBuilder({ locale }: { locale: Locale }) {
     });
   }, [full]);
 
-  const step = !slots.length ? 1 : !full ? 2 : 3;
-  const stepsLabel = ar ? ['اختار المقاس', 'املاه', 'اكتب رسالتك'] : ['Choose size', 'Fill it', 'Add a note'];
 
   const renderBox = (ref: React.RefObject<HTMLDivElement | null>) => (
     <div className={`bx ${full ? 'is-full' : ''} ${wrap ? 'is-wrap' : ''}`} ref={ref}>
@@ -141,12 +139,6 @@ export function BoxBuilder({ locale }: { locale: Locale }) {
 
   return (
     <div className="bxp">
-      <ol className="bxp__steps" aria-label={ar ? 'الخطوات' : 'Steps'}>
-        {stepsLabel.map((s, i) => (
-          <li key={s} className={i + 1 === step ? 'is-on' : i + 1 < step ? 'is-done' : ''}><span>{num(i + 1, locale)}</span>{s}</li>
-        ))}
-      </ol>
-
       <div className="bxp__grid">
         <div className="bxp__main">
           <section className="bxp__sec" aria-labelledby="s1">

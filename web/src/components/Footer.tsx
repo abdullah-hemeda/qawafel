@@ -21,12 +21,12 @@ export function Footer({ locale }: { locale: Locale }) {
   const cols: [string, [string, string][]][] = ar
     ? [
         ['التسوق', [['كل المنتجات', L('/shop')], ['التمور', L('/shop?c=dates')], ['العسل', L('/shop?c=honey')], ['زيت الزيتون', L('/shop?c=oil')], ['اعمل صندوقك', L('/box')]]],
-        ['قوافل', [['حكايتنا', L('#story')], ['المدونة', L('/blog')]]],
+        ['قوافل', [['حكايتنا', L('/about')], ['المدونة', L('/blog')]]],
         ['المساعدة', [['الشحن والتوصيل', L('/help#shipping')], ['الاسترجاع', L('/help#returns')], ['الأسئلة الشائعة', L('/help')]]],
       ]
     : [
         ['Shop', [['All products', L('/shop')], ['Dates', L('/shop?c=dates')], ['Honey', L('/shop?c=honey')], ['Olive oil', L('/shop?c=oil')], ['Build a box', L('/box')]]],
-        ['Qawafel', [['Our story', L('#story')], ['Journal', L('/blog')]]],
+        ['Qawafel', [['Our story', L('/about')], ['Journal', L('/blog')]]],
         ['Help', [['Shipping', L('/help#shipping')], ['Returns', L('/help#returns')], ['FAQ', L('/help')]]],
       ];
   const q = ar

@@ -54,7 +54,7 @@ export function Header({ locale }: { locale: Locale }) {
   const L = (p: string) => `/${locale}${p}`;
   const links = [
     [L('/box'), d.nav.box],
-    [L('#story'), d.nav.story],
+    [L('/about'), d.nav.story],
     [L('/blog'), d.nav.blog],
   ] as const;
   const isShop = path.startsWith(L('/shop'));

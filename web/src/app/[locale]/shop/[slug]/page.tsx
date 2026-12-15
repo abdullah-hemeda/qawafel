@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Buy, Gallery } from '@/components/pdp';
 import { ProductCard } from '@/components/ProductCard';
-import { Band, SpecBar, WhyIcon } from '@/components/ui';
+import { Band, WhyIcon } from '@/components/ui';
 import { bySlug, categories, fromPrice, products } from '@/lib/catalog';
 import { locales, money, type Locale } from '@/lib/i18n';
 
@@ -39,7 +39,11 @@ export default async function PDP({ params }: { params: Promise<{ locale: Locale
         </nav>
         <div className="pdp">
           <div className="pdp__gallery">
-            <Gallery p={p} locale={locale} />
+            <Gallery p={p} locale={locale} specs={[
+              { label: ar ? 'الوزن' : 'Weight', value: def.label[locale] },
+              { label: ar ? 'يبدأ من' : 'From', value: money(fromPrice(p), locale) },
+              { label: ar ? 'الموسم' : 'Season', value: ar ? '٢٠٢٦' : '2026' },
+            ]} />
           </div>
           <div className="pdp__info">
             <div className="row" style={{ gap: 8 }}>
@@ -47,13 +51,6 @@ export default async function PDP({ params }: { params: Promise<{ locale: Locale
               {p.origin[locale] && <span className="badge">{p.origin[locale]}</span>}
             </div>
             <h1 className="display-l">{p.name[locale]}</h1>
-            <SpecBar
-              items={[
-                { label: ar ? 'الوزن' : 'Weight', value: def.label[locale], color: 'var(--caramel)' },
-                { label: ar ? 'يبدأ من' : 'From', value: money(fromPrice(p), locale), color: 'var(--green)' },
-                { label: ar ? 'الموسم' : 'Season', value: ar ? '٢٠٢٦' : '2026', color: 'var(--rust)' },
-              ]}
-            />
             <p className="body-l"><strong style={{ color: 'var(--ink)' }}>{p.taste[locale]}.</strong> {p.desc[locale]}</p>
             <Buy p={p} locale={locale} />
           </div>
