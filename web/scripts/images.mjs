@@ -15,4 +15,4 @@ for (const [src, name] of jobs) {
   console.log(name, m.width, m.height);
 }
 // Hero art: the guide and his camel (cut out, upscaled 2x).
-for (const w of [800, 1200, 1526]) await sharp('../assets/cut/hero-duo.png').resize({ width: w }).webp({ quality: 86, alphaQuality: 92 }).toFile(`${out}/hero-duo-${w}.webp`);
+for (const w of [800, 1200, 1526]) await sharp('../assets/cut/hero-duo-shadow.png').resize({ width: w }).webp({ quality: 86, alphaQuality: 92 }).toFile(`${out}/hero-duo-${w}.webp`);

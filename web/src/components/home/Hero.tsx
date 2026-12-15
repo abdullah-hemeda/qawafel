@@ -11,7 +11,7 @@ type L = { ar: string; en: string };
 
 /* Hero art size (cut-out, 2x upscaled). */
 const HERO_W = 1526;
-const HERO_H = 1889;
+const HERO_H = 1959;
 
 /* The first things people ask when they land on a food store (TEMPORARY copy, matches shipping and legal pages). */
 const ASK: { q: L; a: L }[] = [
@@ -63,7 +63,6 @@ export function Hero({ locale }: { locale: Locale }) {
       tl.from(q('.hl__title .ln > span'), { yPercent: 110, duration: 1.2, stagger: 0.08 })
         .from(q('.hl__kicker, .hl__sub, .hl__ctas, .hl__ask'), { y: 18, opacity: 0, duration: 0.9, stagger: 0.06 }, 0.2)
         .from(q('.hl__art img'), { y: 50, opacity: 0, scale: 0.97, duration: 1.5, transformOrigin: '50% 100%' }, 0.1)
-        .from(q('.hl__shadow'), { scaleX: 0.6, opacity: 0, duration: 1.4 }, 0.2)
         .add(greet, 1);
       if (window.__qIntroDone) tl.play();
       else window.addEventListener('qawafel:intro-done', () => tl.play(), { once: true });
@@ -118,7 +117,6 @@ export function Hero({ locale }: { locale: Locale }) {
         </div>
 
         <div className="hl__art" style={{ ['--ar' as string]: `${HERO_W} / ${HERO_H}` }}>
-          <span className="hl__shadow" aria-hidden />
           <img
             src="/img/hero-duo-1200.webp"
             srcSet="/img/hero-duo-800.webp 800w, /img/hero-duo-1200.webp 1200w, /img/hero-duo-1526.webp 1526w"
