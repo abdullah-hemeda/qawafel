@@ -56,9 +56,9 @@ export function Manifesto({ pieces, kicker }: { pieces: Piece[]; kicker: string 
     const el = ref.current;
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 55%', scrub: 0.4 } });
-      tl.fromTo(el.querySelectorAll('.mf__w'), { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: 'none' }, 0)
-        .fromTo(el.querySelectorAll('.mf__pic'), { scale: 0, rotate: -12 }, { scale: 1, rotate: 0, stagger: 0.8, ease: 'back.out(2)' }, 0.3);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 72%', once: true } });
+      tl.fromTo(el.querySelectorAll('.mf__w'), { opacity: 0.14 }, { opacity: 1, duration: 0.5, stagger: 0.045, ease: 'power1.out' }, 0)
+        .fromTo(el.querySelectorAll('.mf__pic'), { scale: 0, rotate: -12 }, { scale: 1, rotate: 0, duration: 0.8, stagger: 0.35, ease: 'back.out(2)' }, 0.2);
     }, el);
     return () => ctx.revert();
   }, []);
@@ -117,48 +117,53 @@ export function CategoryPanels({ locale }: { locale: Locale }) {
 
 /* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
-/* Bestsellers: vertical scroll drives a horizontal rail (desktop). Native swipe on mobile. */
+/* Bestsellers: a native horizontal rail (swipe, trackpad, or the arrows). No scroll-jacking. */
 export function BestRail({ locale, title, kicker }: { locale: Locale; title: string; kicker: string }) {
-  const ref = useRef<HTMLElement>(null);
   const rail = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
   const best = products.filter((p) => p.best);
   const ar = locale === 'ar';
   useEffect(() => {
-    const el = ref.current, r = rail.current;
-    if (!el || !r || reduced() || matchMedia('(max-width: 860px)').matches) return;
-    const ctx = gsap.context(() => {
-      const dist = () => Math.max(0, r.scrollWidth - r.clientWidth);
-      el.style.height = `calc(100vh + ${dist()}px)`;
-      gsap.to(r.querySelector('.rail__track'), {
-        x: () => (document.dir === 'rtl' ? dist() : -dist()),
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true },
-      });
-      gsap.fromTo(el.querySelector('.rail__bar > span'), { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
-    }, el);
-    return () => { ctx.revert(); el.style.height = ''; };
+    const r = rail.current;
+    if (!r) return;
+    const upd = () => {
+      const max = r.scrollWidth - r.clientWidth;
+      const p = max > 0 ? Math.abs(r.scrollLeft) / max : 0;
+      if (bar.current) bar.current.style.transform = `scaleX(${0.08 + p * 0.92})`;
+    };
+    upd();
+    r.addEventListener('scroll', upd, { passive: true });
+    return () => r.removeEventListener('scroll', upd);
   }, []);
+  const nudge = (d: 1 | -1) => {
+    const r = rail.current;
+    if (!r) return;
+    const step = (r.querySelector('.rail__item') as HTMLElement | null)?.offsetWidth ?? 320;
+    r.scrollBy({ left: d * (step + 20) * 2 * (ar ? -1 : 1), behavior: 'smooth' });
+  };
   return (
-    <section ref={ref} className="rail">
-      <div className="rail__stage">
-        <div className="container rail__head">
-          <div>
-            <p className="kicker">{kicker}</p>
-            <h2 className="h1">{title}</h2>
-          </div>
-          <div className="rail__bar" aria-hidden><span /></div>
+    <section className="rail">
+      <div className="container rail__head">
+        <div>
+          <p className="kicker">{kicker}</p>
+          <h2 className="h1">{title}</h2>
         </div>
-        <div className="rail__view" ref={rail}>
-          <div className="rail__track">
-            {best.map((p) => (
-              <div key={p.slug} className="rail__item"><ProductCard p={p} locale={locale} sizes="320px" /></div>
-            ))}
-            <Link href={`/${locale}/shop`} className="rail__more" data-cursor={ar ? 'الكل' : 'All'}>
-              <span className="h2">{ar ? 'شوف كل المنتجات' : 'See all products'}</span>
-              <span className="cat__arrow" aria-hidden><Arrow ar={ar} /></span>
-              <span className="caption">{ar ? `${num(products.length, locale)} منتج` : `${products.length} products`}</span>
-            </Link>
-          </div>
+        <div className="rail__ctrl">
+          <div className="rail__bar" aria-hidden><span ref={bar} /></div>
+          <button type="button" className="rail__btn" onClick={() => nudge(-1)} aria-label={ar ? 'السابق' : 'Previous'}><Arrow ar={!ar} /></button>
+          <button type="button" className="rail__btn" onClick={() => nudge(1)} aria-label={ar ? 'التالي' : 'Next'}><Arrow ar={ar} /></button>
+        </div>
+      </div>
+      <div className="rail__view" ref={rail}>
+        <div className="rail__track">
+          {best.map((p) => (
+            <div key={p.slug} className="rail__item"><ProductCard p={p} locale={locale} sizes="320px" /></div>
+          ))}
+          <Link href={`/${locale}/shop`} className="rail__more" data-cursor={ar ? 'الكل' : 'All'}>
+            <span className="h2">{ar ? 'شوف كل المنتجات' : 'See all products'}</span>
+            <span className="cat__arrow" aria-hidden><Arrow ar={ar} /></span>
+            <span className="caption">{ar ? `${num(products.length, locale)} منتج` : `${products.length} products`}</span>
+          </Link>
         </div>
       </div>
     </section>
@@ -175,10 +180,10 @@ export function BoxFill({ locale }: { locale: Locale }) {
     const el = ref.current;
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 70%', end: 'center 45%', scrub: 0.5 } });
-      tl.from(el.querySelectorAll('.bf__jar'), { yPercent: -260, rotate: (i) => (i % 2 ? 18 : -18), opacity: 0, stagger: 0.12, ease: 'power2.in' })
-        .from(el.querySelector('.bf__ribbon'), { scaleX: 0, ease: 'power2.out' }, '>-0.1')
-        .from(el.querySelector('.bf__tag'), { scale: 0, rotate: -20, ease: 'back.out(2)' }, '<0.1');
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el.querySelector('.bf__box') ?? el, start: 'top 80%', once: true } });
+      tl.from(el.querySelectorAll('.bf__jar'), { yPercent: -220, rotate: (i) => (i % 2 ? 16 : -16), opacity: 0, duration: 0.75, stagger: 0.14, ease: 'bounce.out' })
+        .from(el.querySelector('.bf__ribbon'), { scaleX: 0, duration: 0.6, ease: 'power3.out' }, '>-0.2')
+        .from(el.querySelector('.bf__tag'), { scale: 0, rotate: -20, duration: 0.7, ease: 'back.out(2.2)' }, '<0.15');
     }, el);
     return () => ctx.revert();
   }, []);
@@ -208,24 +213,26 @@ export function BoxFill({ locale }: { locale: Locale }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Story: pinned; steps advance with scroll and the picture changes with them */
+/* Story: steps advance on their own while the section is on screen; each step can be picked. */
 export function Story({ locale, steps }: { locale: Locale; steps: { h: string; p: string; img: string }[] }) {
   const ref = useRef<HTMLElement>(null);
   const [cur, setCur] = useState(0);
+  const [live, setLive] = useState(false);
+  const [hold, setHold] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduced() || matchMedia('(max-width: 860px)').matches) return;
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: el, start: 'top top', end: 'bottom bottom',
-        onUpdate: (s) => setCur(Math.min(steps.length - 1, Math.floor(s.progress * steps.length * 0.999))),
-      });
-      gsap.fromTo(el.querySelector('.story__line > span'), { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
-    }, el);
-    return () => ctx.revert();
-  }, [steps.length]);
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0.45 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!live || hold || reduced()) return;
+    const id = setTimeout(() => setCur((c) => (c + 1) % steps.length), 3800);
+    return () => clearTimeout(id);
+  }, [live, hold, cur, steps.length]);
   return (
-    <section ref={ref} className="story" id="story" style={{ ['--n' as string]: steps.length }}>
+    <section ref={ref} className={`story ${live && !hold ? 'is-live' : ''}`} id="story" style={{ ['--n' as string]: steps.length, ['--p' as string]: steps.length > 1 ? cur / (steps.length - 1) : 1 }} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
       <div className="story__stage container">
         <div className="story__pics">
           {steps.map((s, i) => (
@@ -238,14 +245,13 @@ export function Story({ locale, steps }: { locale: Locale; steps: { h: string; p
           <div className="story__steps">
             <div className="story__line" aria-hidden><span /></div>
             {steps.map((s, i) => (
-              <div key={s.h} className={`story__step ${i === cur ? 'is-on' : ''} ${i < cur ? 'is-done' : ''}`}>
+              <button type="button" key={s.h} className={`story__step ${i === cur ? 'is-on' : ''} ${i < cur ? 'is-done' : ''}`} onClick={() => setCur(i)} aria-pressed={i === cur}>
                 <span className="story__n">{num(i + 1, locale)}</span>
-                <div>
-                  <h3>{s.h}</h3>
-                  <p>{s.p}</p>
-                </div>
-                <Photo name={s.img} alt="" className="story__mob" sizes="90vw" />
-              </div>
+                <span className="story__txt">
+                  <span className="story__h">{s.h}</span>
+                  <span className="story__p">{s.p}</span>
+                </span>
+              </button>
             ))}
           </div>
         </div>

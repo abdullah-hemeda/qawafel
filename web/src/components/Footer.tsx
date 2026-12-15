@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n';
 import { waLink } from '@/lib/shipping';
-import { Band, Logo, Split } from './ui';
+import { Band, Logo } from './ui';
 
 const SITE = 'https://qawafel-dun.vercel.app';
 
@@ -76,11 +76,15 @@ export function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="footer__mark" aria-hidden><Split as="p" text={ar ? 'قوافل' : 'Qawafel'} /></div>
+      <div className="footer__mark" aria-hidden><p className="reveal">{ar ? 'قوافل' : 'Qawafel'}</p></div>
 
       <div className="container footer__bottom">
-        <span>© {ar ? '٢٠٢٦ قوافل' : '2026 Qawafel'}</span>
-        <span>{ar ? 'الدفع عند الاستلام  |  إنستاباي' : 'Cash on delivery  |  InstaPay'}</span>
+        <span>© {ar ? '٢٠٢٦ قوافل. كل الحقوق محفوظة.' : '2026 Qawafel. All rights reserved.'}</span>
+        <nav className="footer__legal" aria-label={ar ? 'روابط قانونية' : 'Legal'}>
+          <Link href={L('/legal/terms')}>{ar ? 'الشروط والأحكام' : 'Terms'}</Link>
+          <Link href={L('/legal/privacy')}>{ar ? 'سياسة الخصوصية' : 'Privacy'}</Link>
+          <Link href={L('/help#returns')}>{ar ? 'سياسة الاسترجاع' : 'Returns'}</Link>
+        </nav>
       </div>
     </footer>
   );

@@ -51,7 +51,7 @@ export function Motion() {
 
   useEffect(() => {
     if (reduced()) return;
-    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true, anchors: false });
+    lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true, anchors: false });
     lenis.on('scroll', ScrollTrigger.update);
     const raf = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(raf);

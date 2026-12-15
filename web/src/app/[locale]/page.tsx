@@ -33,7 +33,7 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       </section>
 
       <section className="section container" style={{ paddingBlockStart: 0 }}>
-        <SecHead kicker={ar ? 'محتار تختار إيه؟' : 'Not sure what to pick?'} title={ar ? 'قولنا ذوقك، نقولك تاخد إيه' : 'Tell us your taste, we will pick'} sub={ar ? 'سؤالين بس عن كل نوع، والاختيار بيتغير قدامك.' : 'Two quick questions per kind, and the pick updates as you go.'} />
+        <SecHead kicker={ar ? 'محتار تختار إيه؟' : 'Not sure what to pick?'} title={ar ? 'قولنا ذوقك، نقولك تاخد إيه' : 'Tell us your taste, we will pick'} sub={ar ? '٣ خطوات بس، وفي الآخر هنقولك أنسب حاجة ليك.' : 'Three quick steps, then we show you the best match.'} />
         <TasteFinder locale={locale} />
       </section>
 
