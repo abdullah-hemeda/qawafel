@@ -114,7 +114,7 @@ export function Gallery({ p, locale, specs }: { p: Product; locale: Locale; spec
 
         <div className={`pg__slide pg__panel pg__tip ${i === 3 ? 'is-on' : ''}`} aria-hidden={i !== 3}>
           <div className="pg__bubble">
-            <span className="pg__who">{ar ? 'نصيحة عم الحج' : "Uncle Hajj's tip"}</span>
+            <span className="pg__who">{ar ? 'نصيحة الدليل' : "The guide's tip"}</span>
             <p>{TIP[c][locale]}</p>
           </div>
           <Photo name={GUIDE[c]} alt="" className="pg__guide" sizes="300px" />

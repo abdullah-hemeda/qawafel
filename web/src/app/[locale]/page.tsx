@@ -52,8 +52,8 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
         </div>
         <div className="grid grid--3 grid--stack">
           {posts.slice(0, 3).map((p) => (
-            <Link key={p.slug} href={`/${locale}/blog/${p.slug}`} className="post reveal" data-cursor={ar ? 'اقرا' : 'Read'}>
-              <Photo name={p.image} alt="" />
+            <Link key={p.slug} href={`/${locale}/blog/${p.slug}`} className="post post--home reveal" data-cursor={ar ? 'اقرا' : 'Read'}>
+              <Photo name={p.image.replace(/^cut-/, '')} alt="" />
               <span className="badge" style={{ alignSelf: 'flex-start' }}>{p.cat[locale]}</span>
               <h3>{p.title[locale]}</h3>
               <span className="caption">{ar ? `${num(p.minutes, locale)} دقايق قراية` : `${p.minutes} min read`}</span>

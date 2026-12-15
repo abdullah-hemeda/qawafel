@@ -81,7 +81,7 @@ const PICK: Record<CategoryId, (a: Record<string, string>) => string> = {
 };
 
 const POSES = ['guide-q-wave', 'guide-q-taste', 'guide-q-taste-honey', 'guide-q-taste-oil', 'guide-q-think', 'guide-q-heart', 'guide-q-count', 'guide-q-shh', 'guide-q-dates', 'guide-q-honey', 'guide-q-oil'];
-const WELCOME: L = { ar: 'أهلًا بيك! أنا عم الحج. قولي نفسك في إيه، وأنا أختارلك على ذوقك.', en: 'Welcome! I am your guide. Tell me what you fancy and I will pick for you.' };
+const WELCOME: L = { ar: 'أهلًا بيك! أنا دليلك في قوافل. قولي نفسك في إيه، وأنا أختارلك على ذوقك.', en: 'Welcome! I am your Qawafel guide. Tell me what you fancy and I will pick for you.' };
 const KIND_SAY: Record<CategoryId, L> = {
   dates: { ar: 'تمر؟ ده ملعبي. يلا بينا.', en: 'Dates? My home ground. Let us go.' },
   honey: { ar: 'عسل؟ اختيار يحلّي اليوم.', en: 'Honey? A sweet choice.' },
@@ -176,7 +176,7 @@ export function TasteFinder({ locale }: { locale: Locale }) {
       <aside className="tq__stage" aria-live="polite">
         <div className="tq__arch" aria-hidden />
         <div className="tq__bubble">
-          <span className="tq__who"><i aria-hidden />{ar ? 'عم الحج' : 'Uncle Hajj'}</span>
+          <span className="tq__who"><i aria-hidden />{ar ? 'دليل قوافل' : 'Qawafel guide'}</span>
           <p key={talk.say.en}>{talk.say[locale]}</p>
           {phase === 'wait' && <span className="tq__dots" aria-hidden><i /><i /><i /></span>}
         </div>
@@ -247,7 +247,7 @@ export function TasteFinder({ locale }: { locale: Locale }) {
                   <Photo name={`cut-${cat}`} alt="" className="tq__res-img" sizes="(max-width: 860px) 60vw, 320px" />
                 </div>
                 <div className="tq__res-copy">
-                  <span className="tq__tag">{ar ? 'اختيار عم الحج ليك' : 'Picked for you'}</span>
+                  <span className="tq__tag">{ar ? 'اختيارنا ليك' : 'Picked for you'}</span>
                   <h3 className="tq__name">{p.name[locale]}</h3>
                   <p className="tq__taste">{p.taste[locale]}</p>
                   <p className="tq__price"><span>{size.label[locale]}</span><strong>{money(p.price[size.id], locale)}</strong></p>
