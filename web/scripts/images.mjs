@@ -1,11 +1,11 @@
-// Converts brand assets to responsive WebP. Padded images keep their sand margin (see DIRECTION.md: image rule).
+// Converts brand assets to responsive WebP. Guide illustrations use the untouched originals (no padding, no fog).
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 const out = 'public/img'; mkdirSync(out, { recursive: true });
 const jobs = [
   ['../assets/padded/product-dates.png', 'dates'], ['../assets/padded/product-honey.png', 'honey'], ['../assets/padded/product-oil.png', 'oil'],
-  ['../assets/padded/siwa-house.png', 'house'], ['../assets/padded/guide-basket.png', 'guide-basket'], ['../assets/padded/guide-point.png', 'guide-point'],
-  ['../assets/padded/guide-pour-oil.png', 'guide-pour-oil'], ['../assets/padded/guide-tea.png', 'guide-tea'],
+  ['../assets/padded/siwa-house.png', 'house'], ['../assets/gen/guide-basket.png', 'guide-basket'], ['../assets/gen/guide-point.png', 'guide-point'],
+  ['../assets/gen/guide-pour-oil.png', 'guide-pour-oil'], ['../assets/gen/guide-tea.png', 'guide-tea'],
   ['../assets/gen/hero-guide-camel.png', 'hero'],
 ];
 for (const [src, name] of jobs) {

@@ -3,7 +3,11 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react';
 /* Photo — image rule: always contained on the photo background, nothing on top of it. */
 const DIMS: Record<string, [number, number]> = {
   dates: [1372, 1372], honey: [1372, 1372], oil: [1372, 1372], house: [1331, 1996],
-  'guide-basket': [1536, 1843], 'guide-point': [1536, 1843], 'guide-pour-oil': [1536, 1843], 'guide-tea': [1842, 1310], hero: [1536, 1024],
+  'guide-basket': [1024, 1536], 'guide-point': [1024, 1536], 'guide-pour-oil': [1024, 1536], 'guide-tea': [1536, 1024], hero: [1536, 1024],
+};
+/** Scenes that sit on the floor are anchored to the bottom edge, so the rug never floats. */
+const POS: Record<string, string> = {
+  'guide-tea': '50% 100%', 'guide-basket': '50% 100%', 'guide-point': '50% 100%', 'guide-pour-oil': '50% 100%',
 };
 export function Photo({ name, alt, sizes = '(max-width: 860px) 50vw, 33vw', priority, className = '', style, cover }: {
   name: string; alt: string; sizes?: string; priority?: boolean; className?: string; style?: CSSProperties; cover?: boolean;
@@ -21,7 +25,7 @@ export function Photo({ name, alt, sizes = '(max-width: 860px) 50vw, 33vw', prio
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         decoding="async"
-        style={cover ? { objectFit: 'cover' } : undefined}
+        style={cover || POS[name] ? { objectFit: cover ? 'cover' : undefined, objectPosition: POS[name] } : undefined}
       />
     </div>
   );
