@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return { title: p?.title[locale], description: p?.excerpt[locale] };
 }
 
-const RELATED: Record<string, string> = { honey: 'honey-sidr', dates: 'dates-ajwa', oil: 'oil-extra-virgin', 'guide-basket': 'dates-medjool', 'guide-tea': 'dates-siwi' };
+const RELATED: Record<string, string> = { 'cut-honey': 'honey-sidr', 'cut-dates': 'dates-ajwa', 'cut-oil': 'oil-extra-virgin', 'guide-q-dates': 'dates-medjool', 'guide-tea': 'dates-siwi', 'guide-q-taste': 'dates-siwi' };
 
 export default async function Article({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;
@@ -30,7 +30,7 @@ export default async function Article({ params }: { params: Promise<{ locale: Lo
         <h1 className="display-l">{post.title[locale]}</h1>
         <p className="caption">{ar ? `الدليل  |  ${num(post.minutes, locale)} دقايق قراية` : `The guide  |  ${post.minutes} min read`}</p>
       </header>
-      <Photo name={post.image} alt="" className="article__img" priority sizes="(max-width: 1100px) 92vw, 1100px" />
+      <div className="article__pic"><Photo name={post.image} alt="" className="article__img" priority sizes="(max-width: 1100px) 60vw, 640px" /></div>
       <div className="article__body">
         <nav className="article__toc" aria-label={ar ? 'في المقال ده' : 'In this article'}>
           <strong className="caption">{ar ? 'في المقال ده' : 'In this article'}</strong>

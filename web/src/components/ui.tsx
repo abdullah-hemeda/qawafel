@@ -5,6 +5,8 @@ const DIMS: Record<string, [number, number]> = {
   dates: [1372, 1372], honey: [1372, 1372], oil: [1372, 1372],
   'guide-basket': [1024, 1536], 'guide-point': [988, 1497], 'guide-pour-oil': [1024, 1536], 'guide-tea': [1230, 1017], 'guide-full': [874, 1520],
   'guide-camel': [684, 953], 'guide-three': [305, 795], 'guide-side': [342, 827], 'guide-back': [384, 864],
+  'guide-q-wave': [660, 1485], 'guide-q-think': [481, 1503], 'guide-q-taste': [598, 1491], 'guide-q-count': [516, 1494], 'guide-q-heart': [640, 1483],
+  'guide-q-shh': [625, 1495], 'guide-q-dates': [534, 1497], 'guide-q-honey': [715, 1504], 'guide-q-oil': [647, 1480], 'guide-q-taste-honey': [640, 1490], 'guide-q-taste-oil': [510, 1494],
   'cut-dates': [938, 852], 'cut-honey': [840, 677], 'cut-oil': [892, 952],
 };
 /** Scenes that sit on the floor are anchored to the bottom edge, so the rug never floats. */

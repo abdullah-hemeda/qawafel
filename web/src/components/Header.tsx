@@ -21,19 +21,29 @@ export function Header({ locale }: { locale: Locale }) {
   const last = useRef(0);
   const prevCount = useRef(count);
 
-  // Hide on scroll down, show on scroll up.
+  // Hide on scroll down, show on scroll up. Direction is decided over a small travel distance,
+  // so the smooth-scroll tail (tiny deltas) never flips the header back and forth.
   useEffect(() => {
-    const onScroll = () => {
+    let anchor = window.scrollY;
+    let down = false;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
       const y = window.scrollY;
-      setHidden(y > 320 && y > last.current + 2);
-      if (y < last.current - 2) setHidden(false);
       setScrolled(y > 24);
+      if (y < 160) { setHidden(false); anchor = y; down = false; last.current = y; return; }
+      const d = y - last.current;
+      if (d > 0 && !down) { down = true; anchor = last.current; }
+      else if (d < 0 && down) { down = false; anchor = last.current; }
+      if (down && y - anchor > 24) setHidden(true);
+      if (!down && anchor - y > 24) setHidden(false);
       last.current = y;
     };
-    const show = () => setHidden(false);
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const show = () => { setHidden(false); down = false; anchor = window.scrollY; };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('qawafel:show-header', show);
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('qawafel:show-header', show); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('qawafel:show-header', show); };
   }, []);
   useEffect(() => { setMenu(false); setMega(false); }, [path]);
   useEffect(() => {

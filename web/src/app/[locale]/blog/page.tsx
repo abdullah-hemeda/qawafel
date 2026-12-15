@@ -26,15 +26,17 @@ export default async function Blog({ params }: { params: Promise<{ locale: Local
           <span className="caption">{mins(first.minutes)}</span>
           <span className="btn btn--primary">{ar ? 'اقرا المقال' : 'Read'}</span>
         </div>
-        <Photo name={first.image} alt="" sizes="(max-width: 860px) 90vw, 680px" priority />
+        <div className="featured__pic"><Photo name={first.image} alt="" sizes="(max-width: 860px) 70vw, 520px" priority /></div>
       </Link>
       <div className="grid grid--3 grid--stack" style={{ marginBlockStart: 24 }}>
         {rest.map((p) => (
           <Link key={p.slug} href={`/${locale}/blog/${p.slug}`} className="post reveal" data-cursor={locale === 'ar' ? 'اقرا' : 'Read'}>
-            <Photo name={p.image} alt="" />
-            <span className="badge" style={{ alignSelf: 'flex-start' }}>{p.cat[locale]}</span>
-            <h3>{p.title[locale]}</h3>
-            <span className="caption">{mins(p.minutes)}</span>
+            <div className="post__pic"><Photo name={p.image} alt="" sizes="(max-width: 860px) 50vw, 300px" /></div>
+            <div className="post__copy">
+              <span className="badge">{p.cat[locale]}</span>
+              <h3>{p.title[locale]}</h3>
+              <span className="caption">{mins(p.minutes)}</span>
+            </div>
           </Link>
         ))}
       </div>

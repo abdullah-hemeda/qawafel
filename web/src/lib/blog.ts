@@ -15,7 +15,7 @@ export type Post = {
 /** Short first-draft articles; the client can extend them later. */
 export const posts: Post[] = [
   {
-    slug: 'real-vs-fake-honey', image: 'honey', minutes: 7,
+    slug: 'real-vs-fake-honey', image: 'cut-honey', minutes: 7,
     cat: { ar: 'العسل', en: 'Honey' },
     title: { ar: 'إزاي تفرّق بين العسل الطبيعي والمغشوش', en: 'How to tell real honey from fake' },
     excerpt: { ar: 'اختبارات بسيطة تعملها في البيت، وإيه اللي ينفع منها وإيه اللي خرافة.', en: 'Simple home tests: which ones work and which are myths.' },
@@ -24,7 +24,7 @@ export const posts: Post[] = [
     tip: { ar: "لو العسل جمد، حط البرطمان في مية دافية مش سخنة، وقلّبه. الحرارة العالية بتبوّظ طعمه.", en: "If your honey crystallises, stand the jar in warm, not hot, water and stir. High heat spoils the flavour." },
   },
   {
-    slug: 'saudi-dates-guide', image: 'dates', minutes: 5,
+    slug: 'saudi-dates-guide', image: 'cut-dates', minutes: 5,
     cat: { ar: 'التمر', en: 'Dates' },
     title: { ar: 'أنواع التمر السعودي وإمتى تاكل كل نوع', en: 'Saudi dates and when to eat each' },
     excerpt: { ar: 'عجوة، سكري، صفاوي، صقعي، مفتل. الفرق في الطعم والقوام.', en: 'Ajwa, Sukkari, Safawi, Saqei, Mufattal: taste and texture.' },
@@ -33,7 +33,7 @@ export const posts: Post[] = [
     tip: { ar: "لو مش عارف تبدأ بإيه، خد علبة صغيرة من كذا نوع في صندوق واحد، ودوق بنفسك.", en: "Not sure where to start? Put small jars of several kinds in one box and taste for yourself." },
   },
   {
-    slug: 'virgin-vs-extra-virgin', image: 'oil', minutes: 4,
+    slug: 'virgin-vs-extra-virgin', image: 'cut-oil', minutes: 4,
     cat: { ar: 'الزيت', en: 'Olive oil' },
     title: { ar: 'زيت بكر ولا بكر ممتاز؟ الفرق ببساطة', en: 'Virgin or extra virgin? Simply explained' },
     excerpt: { ar: 'الفرق في العصر والطعم والاستخدام في المطبخ.', en: 'Pressing, taste and how to cook with each.' },
@@ -42,7 +42,7 @@ export const posts: Post[] = [
     tip: { ar: "احفظ الزيت في مكان ضلمة وبعيد عن البوتاجاز. الضوء والحرارة أكبر عدوين ليه.", en: "Keep oil somewhere dark and away from the stove. Light and heat are its worst enemies." },
   },
   {
-    slug: 'a-day-at-the-farm', image: 'guide-basket', minutes: 5,
+    slug: 'a-day-at-the-farm', image: 'guide-q-dates', minutes: 5,
     cat: { ar: 'من المزرعة', en: 'From the farm' },
     title: { ar: 'يوم في المزرعة: من النخلة للعلبة', en: 'A day at the farm: from palm to box' },
     excerpt: { ar: 'النخل، والحصاد، وإزاي بنختار.', en: 'Palms, the harvest and how we choose.' },
@@ -60,7 +60,7 @@ export const posts: Post[] = [
     tip: { ar: "التمر الصعيدي أحلى حاجة مع الشاي ده، علشان حلاوته مش تقيلة.", en: "Saidi dates suit this tea best because their sweetness is light." },
   },
   {
-    slug: 'storing-dates', image: 'dates', minutes: 4,
+    slug: 'storing-dates', image: 'guide-q-taste', minutes: 4,
     cat: { ar: 'التمر', en: 'Dates' },
     title: { ar: 'إزاي تحفظ التمر طول السنة', en: 'How to keep dates all year' },
     excerpt: { ar: 'التلاجة ولا الفريزر؟ وإمتى التمر يبوظ.', en: 'Fridge or freezer, and when dates go off.' },

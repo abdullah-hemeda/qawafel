@@ -175,10 +175,12 @@ export function BoxFill({ locale }: { locale: Locale }) {
     const el = ref.current;
     if (!el || reduced()) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el.querySelector('.bf__box') ?? el, start: 'top 80%', once: true } });
-      tl.from(el.querySelectorAll('.bf__jar'), { yPercent: -220, rotate: (i) => (i % 2 ? 16 : -16), opacity: 0, duration: 0.75, stagger: 0.14, ease: 'bounce.out' })
-        .from(el.querySelector('.bf__ribbon'), { scaleX: 0, duration: 0.6, ease: 'power3.out' }, '>-0.2')
-        .from(el.querySelector('.bf__tag'), { scale: 0, rotate: -20, duration: 0.7, ease: 'back.out(2.2)' }, '<0.15');
+      // Tied to the scroll (scrubbed), so the jars settle into the box at the visitor's own pace.
+      const box = el.querySelector('.bf__box') ?? el;
+      const tl = gsap.timeline({ defaults: { ease: 'power2.out' }, scrollTrigger: { trigger: box, start: 'top 92%', end: 'center 58%', scrub: 0.9 } });
+      tl.from(el.querySelectorAll('.bf__jar'), { yPercent: -70, scale: 0.9, rotate: (i) => (i % 2 ? 8 : -8), opacity: 0, duration: 1, stagger: 0.22 })
+        .from(el.querySelector('.bf__ribbon'), { scaleX: 0, duration: 0.8 }, '>-0.3')
+        .from(el.querySelector('.bf__tag'), { scale: 0.4, rotate: -16, opacity: 0, duration: 0.6 }, '<0.2');
     }, el);
     return () => ctx.revert();
   }, []);
@@ -195,7 +197,7 @@ export function BoxFill({ locale }: { locale: Locale }) {
           <div className="bf__grid">
             {pick.map((p, i) => (
               <div key={i} className="bf__slot" style={{ ['--shade' as string]: p.shade }}>
-                <div className="bf__jar"><Photo name={p.image} alt="" sizes="140px" /><span>{p.name[locale]}</span></div>
+                <div className="bf__jar"><Photo name={p.image} alt="" sizes="140px" priority /><span>{p.name[locale]}</span></div>
               </div>
             ))}
           </div>

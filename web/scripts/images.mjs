@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 const out = 'public/img'; mkdirSync(out, { recursive: true });
 const jobs = [
   ['../assets/padded/product-dates.png', 'dates'], ['../assets/padded/product-honey.png', 'honey'], ['../assets/padded/product-oil.png', 'oil'],
-  ...['basket', 'point', 'pour-oil', 'tea', 'full', 'camel', 'three', 'side', 'back'].map((n) => [`../assets/cut/guide-${n}.png`, `guide-${n}`]),
+  ...['basket', 'point', 'pour-oil', 'tea', 'full', 'camel', 'three', 'side', 'back', 'q-wave', 'q-think', 'q-taste', 'q-count', 'q-heart', 'q-shh', 'q-dates', 'q-honey', 'q-oil', 'q-taste-honey', 'q-taste-oil'].map((n) => [`../assets/cut/guide-${n}.png`, `guide-${n}`]),
   ['../assets/cut/product-dates.png', 'cut-dates'], ['../assets/cut/product-honey.png', 'cut-honey'], ['../assets/cut/product-oil.png', 'cut-oil'],
 ];
 for (const [src, name] of jobs) {

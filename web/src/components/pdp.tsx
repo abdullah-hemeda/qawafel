@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/lib/cart';
 import { inCategory, type Product } from '@/lib/catalog';
@@ -10,7 +11,7 @@ import { flyToCart } from './motion/Motion';
 import { Photo } from './ui';
 
 type T = { ar: string; en: string };
-const GUIDE: Record<Product['category'], string> = { dates: 'guide-basket', honey: 'guide-tea', oil: 'guide-pour-oil' };
+const GUIDE: Record<Product['category'], string> = { dates: 'guide-q-taste', honey: 'guide-q-taste-honey', oil: 'guide-q-taste-oil' };
 
 /* Approximate values from general nutrition tables; TEMPORARY until the client confirms per product. */
 const FACTS: Record<Product['category'], { per: T; items: { v: T; l: T; c: string }[]; note: T }> = {
@@ -56,72 +57,70 @@ const TIP: Record<Product['category'], T> = {
   oil: { ar: 'بعيد عن الشمس والبوتاجاز، واقفل الإزازة كويس بعد كل استخدام.', en: 'Away from sunlight and the stove, and close the bottle well after each use.' },
 };
 
+const ICON: Record<string, React.ReactNode> = {
+  facts: <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M7 25V15M13 25V8M19 25v-7M25 25V11" /></svg>,
+  vs: <span className="pg__vs-ic">VS</span>,
+};
+
 export function Gallery({ p, locale, specs }: { p: Product; locale: Locale; specs: { label: string; value: string }[] }) {
   const ar = locale === 'ar';
   const c = p.category;
   const [i, setI] = useState(0);
   const f = FACTS[c], vs = VS[c];
   const slides = [
-    { key: 'photo', label: p.name[locale] },
-    { key: 'facts', label: ar ? 'القيمة الغذائية' : 'Nutrition' },
+    { key: 'photo', label: ar ? 'الصورة' : 'Photo' },
+    { key: 'facts', label: ar ? 'التغذية' : 'Nutrition' },
     { key: 'vs', label: ar ? 'مقارنة' : 'Compare' },
-    { key: 'tip', label: ar ? 'نصيحة الدليل' : "Guide's tip" },
+    { key: 'tip', label: ar ? 'نصيحة' : 'Tip' },
   ];
   return (
-    <>
-      <div className="pg" data-slide={slides[i].key}>
-        {i === 0 && (
-          <div className="pg__slide pg__photo">
-            <Photo name={p.image} alt={p.name[locale]} className="pdp__main" priority sizes="(max-width: 960px) 92vw, 560px" />
-            <ul className="pg__specs">
-              {specs.map((s, k) => (
-                <li key={s.label} style={{ ['--c' as string]: ['var(--amber)', 'var(--green)', 'var(--rust)'][k % 3] }}><strong>{s.value}</strong><span>{s.label}</span></li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {i === 1 && (
-          <div className="pg__slide pg__facts">
-            <p className="pg__kicker">{f.per[locale]}</p>
-            <h3 className="pg__title">{ar ? `إيه اللي في ${p.name.ar}؟` : `What is in ${p.name.en}?`}</h3>
-            <ul>
-              {f.items.map((x) => (
-                <li key={x.l.en} style={{ ['--c' as string]: x.c }}><strong>{x.v[locale]}</strong><span>{x.l[locale]}</span></li>
-              ))}
-            </ul>
-            <p className="pg__note">{f.note[locale]}</p>
-          </div>
-        )}
-        {i === 2 && (
-          <div className="pg__slide pg__vs">
-            <h3 className="pg__title">{ar ? `${p.name.ar} ولا ${vs.them.ar}؟` : `${p.name.en} vs ${vs.them.en}`}</h3>
-            <div className="pg__table">
-              <div className="pg__col pg__col--us">
-                <div className="pg__head"><Photo name={`cut-${c}`} alt="" sizes="120px" /><strong>{ar ? 'قوافل' : 'Qawafel'}</strong></div>
-                {vs.rows.map(([a]) => <p key={a.en}>{a[locale]}</p>)}
-              </div>
-              <div className="pg__col">
-                <div className="pg__head"><span className="pg__blank" /><strong>{vs.them[locale]}</strong></div>
-                {vs.rows.map(([, b]) => <p key={b.en}>{b[locale]}</p>)}
-              </div>
-            </div>
-          </div>
-        )}
-        {i === 3 && (
-          <div className="pg__slide pg__tip">
-            <div className="pg__bubble"><p className="pg__kicker">{ar ? 'نصيحة الدليل' : "The guide's tip"}</p><p>{TIP[c][locale]}</p></div>
-            <Photo name={GUIDE[c]} alt="" className="pg__guide" sizes="320px" />
-          </div>
-        )}
-      </div>
-      <div className="pdp__thumbs" role="group" aria-label={ar ? 'الصور' : 'Images'}>
+    <div className="pg-wrap">
+      <div className="pg__thumbs" role="tablist" aria-label={ar ? 'الصور' : 'Images'}>
         {slides.map((s, k) => (
-          <button key={s.key} onClick={() => setI(k)} aria-pressed={i === k} aria-label={s.label} className={`pg__thumb pg__thumb--${s.key}`}>
-            {s.key === 'photo' ? <Photo name={p.image} alt="" sizes="96px" /> : s.key === 'tip' ? <Photo name={GUIDE[c]} alt="" sizes="96px" /> : <span>{s.label}</span>}
+          <button key={s.key} type="button" role="tab" onClick={() => setI(k)} aria-selected={i === k} className="pg__thumb">
+            <span className="pg__thumb-box">
+              {s.key === 'photo' ? <Photo name={p.image} alt="" sizes="80px" /> : s.key === 'tip' ? <Photo name={GUIDE[c]} alt="" sizes="80px" className="pg__thumb-guide" /> : ICON[s.key]}
+            </span>
+            <span className="pg__thumb-label">{s.label}</span>
           </button>
         ))}
       </div>
-    </>
+
+      <div className="pg">
+        <div className={`pg__slide pg__photo ${i === 0 ? 'is-on' : ''}`} aria-hidden={i !== 0}>
+          <Photo name={p.image} alt={p.name[locale]} className="pdp__main" priority sizes="(max-width: 960px) 92vw, 600px" />
+          <ul className="pg__specs">
+            {specs.map((s) => <li key={s.label}><span>{s.label}</span><strong>{s.value}</strong></li>)}
+          </ul>
+        </div>
+
+        <div className={`pg__slide pg__panel pg__facts ${i === 1 ? 'is-on' : ''}`} aria-hidden={i !== 1}>
+          <header><p className="pg__kicker">{f.per[locale]}</p><h3 className="pg__title">{ar ? `إيه اللي في ${p.name.ar}؟` : `What is in ${p.name.en}?`}</h3></header>
+          <ul className="pg__grid">
+            {f.items.map((x) => <li key={x.l.en}><strong>{x.v[locale]}</strong><span>{x.l[locale]}</span></li>)}
+          </ul>
+          <p className="pg__note">{f.note[locale]}</p>
+        </div>
+
+        <div className={`pg__slide pg__panel pg__vs ${i === 2 ? 'is-on' : ''}`} aria-hidden={i !== 2}>
+          <header><p className="pg__kicker">{ar ? 'الفرق بالبلدي' : 'The difference'}</p><h3 className="pg__title">{ar ? `${p.name.ar} ولا ${vs.them.ar}؟` : `${p.name.en} or ${vs.them.en}?`}</h3></header>
+          <div className="pg__table">
+            <div className="pg__row pg__row--head"><span className="pg__us">{ar ? 'قوافل' : 'Qawafel'}</span><span className="pg__them">{vs.them[locale]}</span></div>
+            {vs.rows.map(([a, b2]) => (
+              <div key={a.en} className="pg__row"><span className="pg__yes">{a[locale]}</span><span className="pg__no">{b2[locale]}</span></div>
+            ))}
+          </div>
+        </div>
+
+        <div className={`pg__slide pg__panel pg__tip ${i === 3 ? 'is-on' : ''}`} aria-hidden={i !== 3}>
+          <div className="pg__bubble">
+            <span className="pg__who">{ar ? 'نصيحة عم الحج' : "Uncle Hajj's tip"}</span>
+            <p>{TIP[c][locale]}</p>
+          </div>
+          <Photo name={GUIDE[c]} alt="" className="pg__guide" sizes="300px" />
+        </div>
+      </div>
+    </div>
   );
 }
 

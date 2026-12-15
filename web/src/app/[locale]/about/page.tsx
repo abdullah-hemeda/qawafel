@@ -74,7 +74,7 @@ export default async function About({ params }: { params: Promise<{ locale: Loca
             <p className="body-l">{ar ? 'ابدأ بعلبة صغيرة، ولو معجبتكش رجّعها.' : 'Start with a small box. If you do not love it, send it back.'}</p>
           </div>
           <Link href={`/${locale}/shop`} className="btn btn--amber btn--l" data-magnetic>{ar ? 'شوف المنتجات' : 'See the products'}</Link>
-          <Photo name="guide-point" alt="" className="ab-cta__guide" sizes="240px" />
+          <Photo name="guide-q-wave" alt="" className="ab-cta__guide" sizes="260px" />
         </div>
       </section>
     </>
