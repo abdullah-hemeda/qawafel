@@ -227,8 +227,14 @@ main { padding-block-start: var(--header-h); }
 .hl__body { position: absolute; inset: 0; display: block; }
 .hl__body img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hl__head { transform-origin: 48.6% 20%; will-change: transform; }
-.hl__shadow { position: absolute; left: 50%; bottom: -14px; width: 92%; height: 44px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(60 35 15 / .32), rgb(60 35 15 / .12) 55%, transparent); }
-.hl__say { position: absolute; z-index: 2; top: 1%; inset-inline-end: 70%; width: max-content; max-width: 250px; margin: 0; padding: 14px 18px 12px; border-radius: 22px; border-end-end-radius: 6px; background: var(--white); box-shadow: 0 14px 30px rgb(60 30 10 / .12); font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.5; animation: hl-say .5s var(--ease-spring) both; transform-origin: 0 100%; }
+/* The camel peeks over the guide's shoulder. In LTR the guide is mirrored to face the copy and the camel stays put, so it never covers the title. */
+.hl__camel { position: absolute; left: -18%; bottom: 0; width: 133%; aspect-ratio: 818 / 1004; padding: 0; border: 0; background: none; cursor: pointer; }
+[dir='ltr'] .hl__figure { scale: -1 1; }
+.hl__camel img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hl__camel-head { transform-origin: 81.3% 26.4%; will-change: transform; }
+.hl__figure { z-index: 1; }
+.hl__shadow { position: absolute; left: 38%; bottom: -14px; width: 150%; height: 44px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(60 35 15 / .32), rgb(60 35 15 / .12) 55%, transparent); }
+.hl__say { position: absolute; z-index: 3; top: 1%; inset-inline-end: 70%; width: max-content; max-width: 250px; margin: 0; padding: 14px 18px 12px; border-radius: 22px; border-end-end-radius: 6px; background: var(--white); box-shadow: 0 14px 30px rgb(60 30 10 / .12); font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.5; animation: hl-say .5s var(--ease-spring) both; transform-origin: 0 100%; }
 [dir='ltr'] .hl__say { transform-origin: 100% 100%; }
 .hl__say::before { content: ''; position: absolute; inset: 0 18px auto; height: 6px; background: conic-gradient(from 135deg at 50% 100%, var(--rust) 90deg, transparent 0) 0 0 / 12px 6px repeat-x; opacity: .85; }
 @keyframes hl-say { from { opacity: 0; transform: scale(.7) translateY(10px); } }
@@ -241,7 +247,7 @@ main { padding-block-start: var(--header-h); }
   .hl__ask { justify-content: center; }
   .hl__chip { font-size: 14px; padding: 8px 13px; }
   .hl__guide { height: 340px; margin-block-start: 18px; }
-  .hl__say { max-width: 170px; font-size: 14px; inset-inline-end: auto; inset-inline-start: 60%; top: 4%; }
+  .hl__say { max-width: 150px; font-size: 14px; inset-inline-end: auto; inset-inline-start: 66%; top: 0; }
 }
 .tq { --h: clamp(540px, 76vh, 640px); display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.4fr); gap: clamp(12px, 1.6vw, 20px); height: var(--h); }
 .tq__stage { position: relative; overflow: hidden; border-radius: 36px; background: var(--tint); transition: background-color .8s var(--ease-out); display: flex; flex-direction: column; padding: 18px 18px 0; isolation: isolate; }

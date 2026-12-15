@@ -18,3 +18,7 @@ for (const [src, name] of jobs) {
 for (const n of ['guide-hero-body', 'guide-hero-head']) {
   for (const w of [480, 734]) await sharp(`../assets/cut/${n}.png`).resize({ width: w }).webp({ quality: 84, alphaQuality: 92 }).toFile(`${out}/${n}-${w}.webp`);
 }
+// Hero camel in two layers: the head follows the pointer.
+for (const n of ['camel-body', 'camel-head']) {
+  for (const w of [480, 818]) await sharp(`../assets/cut/${n}.png`).resize({ width: w }).webp({ quality: 84, alphaQuality: 92 }).toFile(`${out}/${n}-${w}.webp`);
+}
