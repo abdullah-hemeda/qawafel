@@ -14,3 +14,7 @@ for (const [src, name] of jobs) {
   const m = await sharp(src).metadata();
   console.log(name, m.width, m.height);
 }
+// Hero guide in two layers (same canvas): the head turns towards the pointer.
+for (const n of ['guide-hero-body', 'guide-hero-head']) {
+  for (const w of [480, 734]) await sharp(`../assets/cut/${n}.png`).resize({ width: w }).webp({ quality: 84, alphaQuality: 92 }).toFile(`${out}/${n}-${w}.webp`);
+}
