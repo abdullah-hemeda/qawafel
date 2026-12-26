@@ -11,7 +11,7 @@ import { flyToCart } from './motion/Motion';
 import { Photo, Say } from './ui';
 
 type T = { ar: string; en: string };
-const GUIDE: Record<Product['category'], string> = { dates: 'guide-q-taste', honey: 'guide-q-taste-honey', oil: 'guide-q-taste-oil' };
+const GUIDE: Record<Product['category'], string> = { dates: 'g-present', honey: 'g-present', oil: 'g-present' };
 
 /* Approximate values from general nutrition tables; TEMPORARY until the client confirms per product. */
 const FACTS: Record<Product['category'], { per: T; items: { v: T; l: T; c: string }[]; note: T }> = {

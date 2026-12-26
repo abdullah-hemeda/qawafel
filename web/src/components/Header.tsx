@@ -107,7 +107,7 @@ export function Header({ locale }: { locale: Locale }) {
               </Link>
             ))}
             <Link href={L('/box')} className="mega__item mega__item--box" tabIndex={mega ? 0 : -1}>
-              <Photo name="guide-tea" alt="" sizes="200px" />
+              <Photo name="g-sit" alt="" sizes="200px" />
               <span><strong>{d.nav.box}</strong><span className="caption">{ar ? '٤ أو ٦ أو ٩ علب' : '4, 6 or 9 jars'}</span></span>
             </Link>
           </div>

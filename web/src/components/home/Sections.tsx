@@ -9,9 +9,10 @@ import { money, num, type Locale } from '@/lib/i18n';
 import { FREE_SHIPPING_FROM } from '@/lib/shipping';
 import { lenis, reduced } from '../motion/Motion';
 import { ProductCard } from '../ProductCard';
-import { Photo } from '../ui';
+import { Photo, SecHead } from '../ui';
 
 gsap.registerPlugin(ScrollTrigger);
+type T2 = { ar: string; en: string };
 
 /* ------------------------------------------------------------------ */
 /* Marquee: drifts on its own (not tied to scroll); slows down under the pointer */
@@ -48,31 +49,26 @@ export function Marquee({ items }: { items: string[] }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Manifesto: words light up as you scroll; small photos sit inside the sentence */
-type Piece = string | { img: string };
-export function Manifesto({ pieces, kicker }: { pieces: Piece[]; kicker: string }) {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced()) return;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 72%', once: true } });
-      tl.fromTo(el.querySelectorAll('.mf__w'), { opacity: 0.14 }, { opacity: 1, duration: 0.5, stagger: 0.045, ease: 'power1.out' }, 0)
-        .fromTo(el.querySelectorAll('.mf__pic'), { scale: 0, rotate: -12 }, { scale: 1, rotate: 0, duration: 0.8, stagger: 0.35, ease: 'back.out(2)' }, 0.2);
-    }, el);
-    return () => ctx.revert();
-  }, []);
+/* Origins: where each thing comes from, drawn in the same hand as the guide. */
+const ORIGINS: { pic: string; tint: string; cat: CategoryId; h: T2; p: T2 }[] = [
+  { pic: 'p-palms', tint: '#F3E3C6', cat: 'dates', h: { ar: 'من النخل', en: 'From the palms' }, p: { ar: 'تمر بيتقطف لما يستوي على النخلة، ويتفرز حبة حبة.', en: 'Dates picked ripe on the palm and sorted one by one.' } },
+  { pic: 'p-bees', tint: '#F6E6BF', cat: 'honey', h: { ar: 'من المناحل', en: 'From the hives' }, p: { ar: 'عسل خام زي ما طلع من الخلية، من غير تسخين ولا سكر.', en: 'Raw honey, straight from the hive. Never heated, no sugar.' } },
+  { pic: 'p-olives', tint: '#E3E8CF', cat: 'oil', h: { ar: 'من المعاصر', en: 'From the presses' }, p: { ar: 'زيت زيتون بكر معصور على البارد في نفس الموسم.', en: 'Extra virgin olive oil, cold pressed in the same season.' } },
+];
+export function Origins({ locale }: { locale: Locale }) {
+  const ar = locale === 'ar';
   return (
-    <section ref={ref} className="manifesto container">
-      <p className="kicker">{kicker}</p>
-      <div className="mf">
-        {pieces.map((p, i) =>
-          typeof p === 'string' ? (
-            p.split(' ').map((w, j) => <span key={`${i}-${j}`} className="mf__w">{w} </span>)
-          ) : (
-            <span key={i} className="mf__pic"><Photo name={p.img} alt="" sizes="120px" /></span>
-          ),
-        )}
+    <section className="section container">
+      <SecHead kicker={ar ? 'إحنا مين' : 'Who we are'} title={ar ? 'مش تجار جملة. بنروح للأرض بنفسنا.' : 'Not wholesalers. We go to the land ourselves.'} />
+      <div className="og">
+        {ORIGINS.map((o, k) => (
+          <Link key={o.cat} href={`/${locale}/shop?c=${o.cat}`} className="og__card reveal" style={{ ['--tint' as string]: o.tint, ['--d' as string]: `${k * 80}ms` }}>
+            <div className="og__pic"><Photo name={o.pic} alt="" sizes="(max-width: 860px) 80vw, 400px" /></div>
+            <h3>{o.h[locale]}</h3>
+            <p>{o.p[locale]}</p>
+            <span className="og__go">{ar ? 'تسوّق' : 'Shop'} <Arrow ar={ar} /></span>
+          </Link>
+        ))}
       </div>
     </section>
   );
@@ -210,78 +206,29 @@ export function BoxFill({ locale }: { locale: Locale }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Journey: pinned; the scroll walks through the steps. The guide changes pose, the disc changes colour and turns. */
-type T2 = { ar: string; en: string };
-const JOURNEY: { pose: string; prop: string; color: string; h: T2; p: T2 }[] = [
-  { pose: 'guide-point', prop: 'cut-dates', color: '#F2DCC2', h: { ar: 'بنلف على المزارع', en: 'We visit the farms' }, p: { ar: 'قبل كل موسم بنزور النخل والمناحل والمعاصر، ونقعد مع أصحابها. اللي مش مقتنعين بيه مش بنشتري منه.', en: 'Before every season we visit the palms, hives and presses and sit with their owners. If we are not convinced, we do not buy.' } },
-  { pose: 'guide-camel', prop: 'cut-honey', color: '#EBD2AC', h: { ar: 'بنستنى الوقت الصح', en: 'We wait for the right time' }, p: { ar: 'التمر بيتقطف لما يستوي على النخلة، والعسل بيتفرز لما الشمع يقفل عليه. مفيش استعجال.', en: 'Dates are picked when they ripen on the palm, honey is spun once the comb is capped. No rushing.' } },
-  { pose: 'guide-basket', prop: 'cut-dates', color: '#F4E3C4', h: { ar: 'بنفرز بإيدينا', en: 'We sort by hand' }, p: { ar: 'كل دفعة بتتفرز حبة حبة. الحبة المكسورة أو الناشفة زيادة مبتدخلش العلبة.', en: 'Every batch is sorted one by one. Broken or over-dry dates never make it into the box.' } },
-  { pose: 'guide-tea', prop: 'cut-honey', color: '#E8DCC6', h: { ar: 'بندوق قبل ما نبيع', en: 'We taste before we sell' }, p: { ar: 'بنقعد ندوق كل دفعة مع كوباية شاي، والعسل بنتأكد إنه طبيعي قبل ما يتعبى.', en: 'Each batch gets tasted over a glass of tea, and every honey is checked before it is jarred.' } },
-  { pose: 'guide-pour-oil', prop: 'cut-oil', color: '#DFE6D2', h: { ar: 'بنعبّي في نفس اليوم', en: 'We pack the same day' }, p: { ar: 'علب نضيفة ومقفولة كويس، ومكتوب عليها تاريخ التعبئة علشان توصلك طازة.', en: 'Clean, tightly sealed jars with the packing date on them, so it reaches you fresh.' } },
-  { pose: 'guide-three', prop: 'cut-dates', color: '#F1DABF', h: { ar: 'ونوصّلها لحد عندك', en: 'And bring it to your door' }, p: { ar: 'بنكلمك نأكد الطلب، والمندوب بيوصل في يوم لـ ٦ أيام، وتدفع لما تستلم.', en: 'We call to confirm, the courier arrives in 1 to 6 days, and you pay on delivery.' } },
+/* Journey: six short steps from the farm to the door, each drawn with the guide. */
+const JOURNEY: { pic: string; tint: string; h: T2; p: T2 }[] = [
+  { pic: 'g-walk', tint: '#F2E2C8', h: { ar: 'بنلف على المزارع', en: 'We visit the farms' }, p: { ar: 'قبل كل موسم بنزور النخل والمناحل والمعاصر، ونقعد مع أصحابها. اللي مش مقتنعين بيه مش بنشتري منه.', en: 'Before every season we visit the palms, hives and presses and sit with their owners. If we are not convinced, we do not buy.' } },
+  { pic: 'p-palms', tint: '#E9DEC4', h: { ar: 'بنستنى الوقت الصح', en: 'We wait for the right time' }, p: { ar: 'التمر بيتقطف لما يستوي على النخلة، والعسل بيتفرز لما الشمع يقفل عليه. مفيش استعجال.', en: 'Dates are picked when they ripen on the palm, honey is spun once the comb is capped. No rushing.' } },
+  { pic: 'g-present', tint: '#F4E6CE', h: { ar: 'بنفرز بإيدينا', en: 'We sort by hand' }, p: { ar: 'كل دفعة بتتفرز حبة حبة. الحبة المكسورة أو الناشفة زيادة مبتدخلش العلبة.', en: 'Every batch is sorted one by one. Broken or over-dry dates never make it into the box.' } },
+  { pic: 'g-sit', tint: '#EFE3CF', h: { ar: 'بندوق قبل ما نبيع', en: 'We taste before we sell' }, p: { ar: 'بنقعد ندوق كل دفعة مع كوباية شاي، والعسل بنتأكد إنه طبيعي قبل ما يتعبى.', en: 'Each batch gets tasted over a glass of tea, and every honey is checked before it is jarred.' } },
+  { pic: 'p-bees', tint: '#E4E8D6', h: { ar: 'بنعبّي في نفس اليوم', en: 'We pack the same day' }, p: { ar: 'علب نضيفة ومقفولة كويس، ومكتوب عليها تاريخ التعبئة علشان توصلك طازة.', en: 'Clean, tightly sealed jars with the packing date on them, so it reaches you fresh.' } },
+  { pic: 'g-camel', tint: '#F1DFC3', h: { ar: 'ونوصّلها لحد عندك', en: 'And bring it to your door' }, p: { ar: 'بنكلمك نأكد الطلب، والمندوب بيوصل في يوم لـ ٦ أيام، وتدفع لما تستلم.', en: 'We call to confirm, the courier arrives in 1 to 6 days, and you pay on delivery.' } },
 ];
 
 export function Journey({ locale, id = 'story' }: { locale: Locale; id?: string }) {
-  const ref = useRef<HTMLElement>(null);
-  const [cur, setCur] = useState(0);
   const ar = locale === 'ar';
-  const n = JOURNEY.length;
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced() || matchMedia('(max-width: 860px)').matches) return;
-    const ctx = gsap.context(() => {
-      const st = { trigger: el, start: 'top top', end: 'bottom bottom' };
-      ScrollTrigger.create({ ...st, onUpdate: (s) => setCur(Math.min(n - 1, Math.floor(s.progress * n * 0.999))) });
-      gsap.to(el.querySelector('.jr__disc'), { rotate: 140, ease: 'none', scrollTrigger: { ...st, scrub: 0.6 } });
-      gsap.fromTo(el.querySelector('.jr__bar > span'), { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { ...st, scrub: true } });
-      el.querySelectorAll<HTMLElement>('.jr__dia').forEach((d, k) => {
-        gsap.fromTo(d, { y: 80 * (k % 2 ? 1 : -1) }, { y: -120 * (k % 2 ? 1 : -1), rotate: 90, ease: 'none', scrollTrigger: { ...st, scrub: 0.8 } });
-      });
-    }, el);
-    return () => ctx.revert();
-  }, [n]);
   const two = (k: number) => num(k, locale).padStart(2, ar ? '٠' : '0');
   return (
-    <section ref={ref} className="jr" id={id} style={{ ['--n' as string]: n, ['--c' as string]: JOURNEY[cur].color }}>
-      <div className="jr__stage container">
-        <div className="jr__copy">
-          <p className="kicker">{ar ? 'رحلة كل علبة' : 'The journey of every jar'}</p>
-          <h2 className="h1">{ar ? 'من الأرض لحد بابك' : 'From the land to your door'}</h2>
-          <div className="jr__now" aria-live="polite">
-            {JOURNEY.map((s, k) => (
-              <div key={k} className={`jr__step ${k === cur ? 'is-on' : ''} ${k < cur ? 'is-past' : ''}`} aria-hidden={k !== cur}>
-                <h3>{s.h[locale]}</h3>
-                <p>{s.p[locale]}</p>
-              </div>
-            ))}
-          </div>
-          <div className="jr__meta">
-            <span className="jr__count"><strong>{two(cur + 1)}</strong> / {two(n)}</span>
-            <span className="jr__bar"><span /></span>
-          </div>
-        </div>
-        <div className="jr__visual" aria-hidden>
-          <div className="jr__disc"><span className="jr__orbit" /></div>
-          {[0, 1, 2, 3].map((k) => (
-            <svg key={k} className={`jr__dia jr__dia--${k}`} viewBox="0 0 20 20"><path d="M10 1 19 10 10 19 1 10Z" /></svg>
-          ))}
-          {JOURNEY.map((s, k) => (
-            <div key={k} className={`jr__scene ${k === cur ? 'is-on' : ''} ${k < cur ? 'is-past' : ''}`}>
-              <Photo name={s.prop} alt="" className="jr__prop" sizes="220px" />
-              <Photo name={s.pose} alt="" className="jr__pose" sizes="(max-width: 860px) 70vw, 520px" />
-            </div>
-          ))}
-        </div>
-      </div>
-      <ol className="jr__list container">
+    <section className="section container jr" id={id}>
+      <SecHead kicker={ar ? 'رحلة كل علبة' : 'The journey of every jar'} title={ar ? 'من الأرض لحد بابك' : 'From the land to your door'} sub={ar ? 'ست خطوات بسيطة، ومن غير ولا اختصار.' : 'Six simple steps, and no shortcuts.'} />
+      <ol className="jr__grid">
         {JOURNEY.map((s, k) => (
-          <li key={k} style={{ ['--c' as string]: s.color }}>
-            <Photo name={s.pose} alt="" className="jr__list-img" sizes="40vw" />
-            <div>
-              <span className="jr__count">{two(k + 1)}</span>
-              <h3>{s.h[locale]}</h3>
-              <p>{s.p[locale]}</p>
-            </div>
+          <li key={k} className="jr__card reveal" style={{ ['--tint' as string]: s.tint, ['--d' as string]: `${(k % 3) * 70}ms` }}>
+            <div className="jr__pic"><Photo name={s.pic} alt="" sizes="(max-width: 860px) 70vw, 360px" /></div>
+            <span className="jr__num">{two(k + 1)}</span>
+            <h3>{s.h[locale]}</h3>
+            <p>{s.p[locale]}</p>
           </li>
         ))}
       </ol>

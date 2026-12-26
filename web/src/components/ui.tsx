@@ -3,10 +3,8 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react';
 /* Photo: products and the guide are isolated cut-outs (transparent); photos sit contained on the photo background. */
 const DIMS: Record<string, [number, number]> = {
   dates: [1372, 1372], honey: [1372, 1372], oil: [1372, 1372],
-  'guide-basket': [1018, 2406], 'guide-point': [1464, 2318], 'guide-pour-oil': [958, 2430], 'guide-tea': [2190, 1690], 'guide-full': [874, 1520],
-  'guide-camel': [1498, 2228], 'guide-three': [732, 2372], 'guide-side': [342, 827], 'guide-back': [384, 864],
-  'guide-q-wave': [892, 2334], 'guide-q-think': [744, 2412], 'guide-q-taste': [822, 2390], 'guide-q-count': [886, 2426], 'guide-q-heart': [890, 2400],
-  'guide-q-shh': [950, 2434], 'guide-q-dates': [888, 2374], 'guide-q-honey': [934, 2362], 'guide-q-oil': [1156, 2402], 'guide-q-taste-honey': [876, 2374], 'guide-q-taste-oil': [784, 2392],
+  /* DIMS-NEW */
+  'g-back': [548, 1400], 'g-camel': [915, 1400], 'g-cross': [445, 1400], 'g-main': [940, 1400], 'g-phone': [540, 1400], 'g-present': [872, 1400], 'g-sit': [727, 920], 'g-walk': [768, 1400], 'h-calm': [560, 560], 'h-laugh': [560, 560], 'h-serious': [560, 560], 'h-smile': [560, 560], 'h-talk': [560, 560], 'h-think': [560, 560], 'h-wink': [560, 560], 'h-wow': [560, 560], 'p-bees': [1500, 653], 'p-olives': [1499, 977], 'p-palms': [1471, 994], 'p-souq': [1509, 939],
   'cut-dates': [938, 852], 'cut-honey': [840, 677], 'cut-oil': [892, 952],
 };
 /** Scenes that sit on the floor are anchored to the bottom edge, so the rug never floats. */
@@ -15,8 +13,10 @@ export function Photo({ name, alt, sizes = '(max-width: 860px) 50vw, 33vw', prio
   name: string; alt: string; sizes?: string; priority?: boolean; className?: string; style?: CSSProperties; cover?: boolean;
 }) {
   const [w, h] = DIMS[name] ?? [1200, 1200];
+  const art = /^(cut|guide|g|h|p)-/.test(name);
+  const floor = /^(guide|g|h)-/.test(name);
   return (
-    <div className={`photo ${name.startsWith('cut-') || name.startsWith('guide-') ? 'photo--cut' : ''} ${className}`} style={style}>
+    <div className={`photo ${art ? 'photo--cut' : ''} ${className}`} style={style}>
       <img
         src={`/img/${name}-960.webp`}
         srcSet={`/img/${name}-480.webp 480w, /img/${name}-960.webp 960w, /img/${name}-1600.webp 1600w`}
@@ -27,7 +27,7 @@ export function Photo({ name, alt, sizes = '(max-width: 860px) 50vw, 33vw', prio
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         decoding="async"
-        style={cover || POS[name] || name.startsWith('guide-') ? { objectFit: cover ? 'cover' : undefined, objectPosition: POS[name] ?? (name.startsWith('guide-') ? '50% 100%' : undefined) } : undefined}
+        style={cover || POS[name] || floor ? { objectFit: cover ? 'cover' : undefined, objectPosition: POS[name] ?? (floor ? '50% 100%' : undefined) } : undefined}
       />
     </div>
   );
@@ -73,7 +73,7 @@ export function Say({ who, tail = 'down', className = '', style, children, live 
   return (
     <div className={`say say--${tail} ${className}`} style={style} aria-live={live ? 'polite' : undefined}>
       <span className="say__band" aria-hidden />
-      <span className="say__who"><MotifKhatem size={22} />{who}</span>
+      <span className="say__who"><img className="say__ava" src="/img/guide/h-smile.webp" alt="" width={28} height={28} />{who}</span>
       {children}
     </div>
   );

@@ -42,7 +42,7 @@ export const posts: Post[] = [
     tip: { ar: "احفظ الزيت في مكان ضلمة وبعيد عن البوتاجاز. الضوء والحرارة أكبر عدوين ليه.", en: "Keep oil somewhere dark and away from the stove. Light and heat are its worst enemies." },
   },
   {
-    slug: 'a-day-at-the-farm', image: 'guide-q-dates', minutes: 5,
+    slug: 'a-day-at-the-farm', image: 'p-palms', minutes: 5,
     cat: { ar: 'من المزرعة', en: 'From the farm' },
     title: { ar: 'يوم في المزرعة: من النخلة للعلبة', en: 'A day at the farm: from palm to box' },
     excerpt: { ar: 'النخل، والحصاد، وإزاي بنختار.', en: 'Palms, the harvest and how we choose.' },
@@ -51,7 +51,7 @@ export const posts: Post[] = [
     tip: { ar: "لو عديت على مزرعة نخل في الموسم، جرّب التمر وهو لسه طالع من النخلة. طعمه حاجة تانية.", en: "If you pass a palm farm in season, taste a date straight off the palm. It is something else." },
   },
   {
-    slug: 'bedouin-tea-with-dates', image: 'guide-tea', minutes: 3,
+    slug: 'bedouin-tea-with-dates', image: 'g-sit', minutes: 3,
     cat: { ar: 'وصفات', en: 'Recipes' },
     title: { ar: 'شاي بالتمر: طريقة البدو', en: 'Bedouin tea with dates' },
     excerpt: { ar: 'وصفة بسيطة من القعدة البدوي.', en: 'A simple recipe from the Bedouin majlis.' },
@@ -60,7 +60,7 @@ export const posts: Post[] = [
     tip: { ar: "التمر الصعيدي أحلى حاجة مع الشاي ده، علشان حلاوته مش تقيلة.", en: "Saidi dates suit this tea best because their sweetness is light." },
   },
   {
-    slug: 'storing-dates', image: 'guide-q-taste', minutes: 4,
+    slug: 'storing-dates', image: 'g-cross', minutes: 4,
     cat: { ar: 'التمر', en: 'Dates' },
     title: { ar: 'إزاي تحفظ التمر طول السنة', en: 'How to keep dates all year' },
     excerpt: { ar: 'التلاجة ولا الفريزر؟ وإمتى التمر يبوظ.', en: 'Fridge or freezer, and when dates go off.' },
