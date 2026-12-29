@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return { title: p?.title[locale], description: p?.excerpt[locale] };
 }
 
-const RELATED: Record<string, string> = { 'cut-honey': 'honey-sidr', 'cut-dates': 'dates-ajwa', 'cut-oil': 'oil-extra-virgin', 'p-palms': 'dates-medjool', 'g-sit': 'dates-siwi', 'g-cross': 'dates-siwi' };
+const RELATED: Record<string, string> = { 'cut-honey': 'honey-sidr', 'cut-dates': 'dates-ajwa', 'cut-oil': 'oil-extra-virgin', 'guide-q-dates': 'dates-medjool', 'guide-tea': 'dates-siwi', 'guide-q-taste': 'dates-siwi' };
 
 export default async function Article({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;
@@ -43,7 +43,7 @@ export default async function Article({ params }: { params: Promise<{ locale: Lo
               <p>{post.body[locale][i]}</p>
               {i === 0 && (
                 <aside className="tip">
-                  <Photo name="h-smile" alt="" className="tip__img" sizes="96px" />
+                  <Photo name="guide-q-heart" alt="" className="tip__img" sizes="96px" />
                   <Say tail="start" who={ar ? 'نصيحة الدليل' : "Guide's tip"}><p>{post.tip[locale]}</p></Say>
                 </aside>
               )}

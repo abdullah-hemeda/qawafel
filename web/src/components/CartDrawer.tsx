@@ -13,7 +13,7 @@ export function lineInfo(l: Line, locale: Locale) {
   const p = bySlug(l.slug);
   if (l.box) {
     const kinds = Object.keys(l.box.items).map((s) => bySlug(s)?.name[locale]).filter(Boolean);
-    return { name: ar ? `صندوق ${num(l.box.size, locale)} علب` : `Box of ${l.box.size}`, sub: kinds.slice(0, 3).join(ar ? '، ' : ', ') + (kinds.length > 3 ? (ar ? ' وغيرهم' : ' and more') : ''), image: 'g-sit' };
+    return { name: ar ? `صندوق ${num(l.box.size, locale)} علب` : `Box of ${l.box.size}`, sub: kinds.slice(0, 3).join(ar ? '، ' : ', ') + (kinds.length > 3 ? (ar ? ' وغيرهم' : ' and more') : ''), image: 'guide-tea' };
   }
   return { name: p?.name[locale] ?? l.slug, sub: p?.sizes.find((s) => s.id === l.size)?.label[locale] ?? '', image: p?.image ?? 'dates' };
 }
@@ -56,7 +56,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
 
         {lines.length === 0 ? (
           <div className="stack" style={{ gap: 16, alignItems: 'center', textAlign: 'center', paddingBlock: 32 }}>
-            <Photo name="g-present" alt="" style={{ width: 150 }} sizes="150px" />
+            <Photo name="guide-basket" alt="" style={{ width: 108, aspectRatio: '1018 / 2406' }} sizes="108px" />
             <p className="body-l">{ar ? 'السلة لسه فاضية.' : 'Your cart is empty.'}</p>
             <Link href={`/${locale}/shop`} className="btn btn--primary" onClick={() => setOpen(false)}>{ar ? 'تسوّق دلوقتي' : 'Shop now'}</Link>
           </div>

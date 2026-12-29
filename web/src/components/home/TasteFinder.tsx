@@ -13,7 +13,7 @@ type Opt = { id: string; label: L; say: L };
 type Q = { id: string; pose: string; say: L; q: L; options: Opt[] };
 
 const AMOUNT: Q = {
-  id: 'amount', pose: 'h-calm',
+  id: 'amount', pose: 'guide-q-count',
   say: { ar: 'آخر سؤال، وبعدها أقولك على طول.', en: 'Last one, then I will tell you.' },
   q: { ar: 'هيكفي مين؟', en: 'Who is it for?' },
   options: [
@@ -26,12 +26,12 @@ const AMOUNT: Q = {
 /* TEMPORARY questions, written from the tasting notes; the client can tune them. Two questions decide the product, the last one the size. */
 const QUESTIONS: Record<CategoryId, Q[]> = {
   dates: [
-    { id: 'tex', pose: 'h-talk', say: { ar: 'أول حاجة، التمرة اللي بتعجبك بتبقى عاملة إزاي؟', en: 'First, what is your kind of date like?' }, q: { ar: 'بتحب التمرة تبقى…', en: 'You like your date…' }, options: [
+    { id: 'tex', pose: 'guide-q-taste', say: { ar: 'أول حاجة، التمرة اللي بتعجبك بتبقى عاملة إزاي؟', en: 'First, what is your kind of date like?' }, q: { ar: 'بتحب التمرة تبقى…', en: 'You like your date…' }, options: [
       { id: 'soft', label: { ar: 'طرية وبتدوب', en: 'Soft, melting' }, say: { ar: 'الطري ده عشقي أنا كمان.', en: 'Soft ones are my weakness too.' } },
       { id: 'firm', label: { ar: 'متماسكة وليها قوام', en: 'Firm and chewy' }, say: { ar: 'اللي ليها قوام ليها طعم تاني.', en: 'A firm bite has its own charm.' } },
       { id: 'dry', label: { ar: 'ناشفة شوية ومقرمشة', en: 'Drier, with a crunch' }, say: { ar: 'ذوق أصيل، أحترمه.', en: 'An old-school taste, respect.' } },
     ] },
-    { id: 'use', pose: 'h-think', say: { ar: 'طيب، وهتاكله إمتى غالبًا؟', en: 'And when will you eat them?' }, q: { ar: 'هتاكله إمتى؟', en: 'When will you have it?' }, options: [
+    { id: 'use', pose: 'guide-q-think', say: { ar: 'طيب، وهتاكله إمتى غالبًا؟', en: 'And when will you eat them?' }, q: { ar: 'هتاكله إمتى؟', en: 'When will you have it?' }, options: [
       { id: 'coffee', label: { ar: 'مع القهوة أو الشاي', en: 'With coffee or tea' }, say: { ar: 'مع القهوة؟ ده أحلى مزاج.', en: 'With coffee? The best mood.' } },
       { id: 'daily', label: { ar: 'سناك كل يوم', en: 'An everyday snack' }, say: { ar: 'سناك صحي ومشبع، تمام.', en: 'A healthy snack, good.' } },
       { id: 'gift', label: { ar: 'للضيوف والهدايا', en: 'For guests and gifts' }, say: { ar: 'للضيوف لازم حاجة تشرّف.', en: 'Guests deserve something special.' } },
@@ -40,11 +40,11 @@ const QUESTIONS: Record<CategoryId, Q[]> = {
     AMOUNT,
   ],
   honey: [
-    { id: 'taste', pose: 'h-talk', say: { ar: 'أول حاجة، العسل اللي بتحبه طعمه عامل إزاي؟', en: 'First, how do you like your honey to taste?' }, q: { ar: 'بتحب طعم العسل…', en: 'You like honey that is…' }, options: [
+    { id: 'taste', pose: 'guide-q-taste-honey', say: { ar: 'أول حاجة، العسل اللي بتحبه طعمه عامل إزاي؟', en: 'First, how do you like your honey to taste?' }, q: { ar: 'بتحب طعم العسل…', en: 'You like honey that is…' }, options: [
       { id: 'light', label: { ar: 'خفيف وفاتح', en: 'Light and mild' }, say: { ar: 'الخفيف بيحلّي أي حاجة.', en: 'Light honey sweetens anything.' } },
       { id: 'bold', label: { ar: 'قوي وغامق', en: 'Bold and dark' }, say: { ar: 'القوي ده بتاع الناس الفاهمة.', en: 'Bold is for people who know.' } },
     ] },
-    { id: 'use', pose: 'h-think', say: { ar: 'طيب، وهتاكله إزاي؟', en: 'And how will you have it?' }, q: { ar: 'هتاكله إزاي؟', en: 'How will you have it?' }, options: [
+    { id: 'use', pose: 'guide-q-think', say: { ar: 'طيب، وهتاكله إزاي؟', en: 'And how will you have it?' }, q: { ar: 'هتاكله إزاي؟', en: 'How will you have it?' }, options: [
       { id: 'daily', label: { ar: 'مع الفطار والشاي', en: 'Breakfast and tea' }, say: { ar: 'مع الفطار، أحلى بداية يوم.', en: 'With breakfast, a sweet start.' } },
       { id: 'spoon', label: { ar: 'معلقة الصبح', en: 'A spoon every morning' }, say: { ar: 'معلقة الصبح عادة حلوة.', en: 'A morning spoon, good habit.' } },
       { id: 'kids', label: { ar: 'للأطفال', en: 'For the kids' }, say: { ar: 'للصغيرين لازم حاجة يحبوها.', en: 'Kids need something they love.' } },
@@ -53,12 +53,12 @@ const QUESTIONS: Record<CategoryId, Q[]> = {
     AMOUNT,
   ],
   oil: [
-    { id: 'use', pose: 'h-talk', say: { ar: 'أول حاجة، هتستخدم الزيت في إيه أكتر؟', en: 'First, what will you use it for most?' }, q: { ar: 'هتستخدمه في…', en: 'You will use it for…' }, options: [
+    { id: 'use', pose: 'guide-q-taste-oil', say: { ar: 'أول حاجة، هتستخدم الزيت في إيه أكتر؟', en: 'First, what will you use it for most?' }, q: { ar: 'هتستخدمه في…', en: 'You will use it for…' }, options: [
       { id: 'raw', label: { ar: 'السلطة والغمس', en: 'Salads and dipping' }, say: { ar: 'على السلطة؟ يبقى لازم بكر ممتاز.', en: 'Salads? Then it must be extra virgin.' } },
       { id: 'cook', label: { ar: 'الطبخ اليومي', en: 'Everyday cooking' }, say: { ar: 'للطبخ عايز حاجة تستحمل.', en: 'Cooking needs something sturdy.' } },
       { id: 'both', label: { ar: 'الاتنين', en: 'Both' }, say: { ar: 'واحد يعمل كل حاجة، ماشي.', en: 'One for everything, sure.' } },
     ] },
-    { id: 'taste', pose: 'h-think', say: { ar: 'طيب، والطعم؟', en: 'And the taste?' }, q: { ar: 'بتحب طعمه…', en: 'You like it…' }, options: [
+    { id: 'taste', pose: 'guide-q-think', say: { ar: 'طيب، والطعم؟', en: 'And the taste?' }, q: { ar: 'بتحب طعمه…', en: 'You like it…' }, options: [
       { id: 'bold', label: { ar: 'أخضر وفيه حرقة', en: 'Green and peppery' }, say: { ar: 'الحرقة دي علامة زيت طازة.', en: 'That pepper means fresh oil.' } },
       { id: 'mild', label: { ar: 'هادي', en: 'Mild' }, say: { ar: 'الهادي مريح لكل البيت.', en: 'Mild suits the whole house.' } },
     ] },
@@ -80,7 +80,7 @@ const PICK: Record<CategoryId, (a: Record<string, string>) => string> = {
   oil: ({ use, taste }) => (use === 'raw' || (use === 'both' && taste === 'bold') ? 'oil-extra-virgin' : 'oil-virgin'),
 };
 
-const POSES = ['h-smile', 'h-talk', 'h-think', 'h-laugh', 'h-calm', 'h-wink', 'h-wow'];
+const POSES = ['guide-q-wave', 'guide-q-taste', 'guide-q-taste-honey', 'guide-q-taste-oil', 'guide-q-think', 'guide-q-heart', 'guide-q-count', 'guide-q-shh', 'guide-q-dates', 'guide-q-honey', 'guide-q-oil'];
 const WELCOME: L = { ar: 'أهلًا بيك! أنا دليلك في قوافل. قولي نفسك في إيه، وأنا أختارلك على ذوقك.', en: 'Welcome! I am your Qawafel guide. Tell me what you fancy and I will pick for you.' };
 const KIND_SAY: Record<CategoryId, L> = {
   dates: { ar: 'تمر؟ ده ملعبي. يلا بينا.', en: 'Dates? My home ground. Let us go.' },
@@ -135,22 +135,22 @@ export function TasteFinder({ locale }: { locale: Locale }) {
   const pickCat = (c: CategoryId) => {
     if (busy) return;
     setCat(c); setAnswers({});
-    setTalk({ pose: 'h-laugh', say: KIND_SAY[c], mood: 'react' });
+    setTalk({ pose: 'guide-q-heart', say: KIND_SAY[c], mood: 'react' });
     later(() => show(1, c), REACT);
   };
 
   const answer = (aq: Q, o: Opt) => {
     if (busy) return;
     setAnswers((a) => ({ ...a, [aq.id]: o.id }));
-    setTalk({ pose: 'h-laugh', say: o.say, mood: 'react' });
+    setTalk({ pose: 'guide-q-heart', say: o.say, mood: 'react' });
     if (step < qs.length) { later(() => show(step + 1), REACT); return; }
     // The last answer: a moment of suspense, then the reveal.
     later(() => {
       setPhase('wait');
-      setTalk({ pose: 'h-wink', say: { ar: 'استنى… عندي حاجة على مزاجك بالظبط.', en: 'Wait… I have exactly the one for you.' }, mood: 'wait' });
+      setTalk({ pose: 'guide-q-shh', say: { ar: 'استنى… عندي حاجة على مزاجك بالظبط.', en: 'Wait… I have exactly the one for you.' }, mood: 'wait' });
     }, REACT);
     later(() => {
-      show(step + 1, cat, { pose: 'h-wow', say: { ar: 'اتفضل! دي اللي هتحبها.', en: 'Here you go! This is the one.' }, mood: 'win' });
+      show(step + 1, cat, { pose: `guide-q-${cat}`, say: { ar: 'اتفضل! دي اللي هتحبها.', en: 'Here you go! This is the one.' }, mood: 'win' });
     }, REACT + 1700);
   };
 

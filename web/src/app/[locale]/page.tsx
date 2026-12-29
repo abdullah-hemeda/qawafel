@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { AskGuide } from '@/components/home/AskGuide';
 import { Hero } from '@/components/home/Hero';
-import { BestRail, BoxFill, CategoryPanels, Journey, Marquee, Origins, Promise } from '@/components/home/Sections';
+import { BestRail, BoxFill, CategoryPanels, Journey, Manifesto, Marquee, Promise } from '@/components/home/Sections';
 import { TasteFinder } from '@/components/home/TasteFinder';
 import { Photo, SecHead } from '@/components/ui';
 import { posts } from '@/lib/blog';
@@ -19,9 +18,14 @@ export default async function Home({ params }: { params: Promise<{ locale: Local
       <Hero locale={locale} />
       <Marquee items={marquee} />
 
-      <AskGuide locale={locale} />
-
-      <Origins locale={locale} />
+      <Manifesto
+        kicker={ar ? 'إحنا مين' : 'Who we are'}
+        pieces={
+          ar
+            ? ['إحنا مش تجار جملة.', { img: 'guide-point' }, 'بنروح للنخلة والمنحل والمعصرة بنفسنا،', { img: 'dates' }, 'بندوق ونفرز بإيدينا،', { img: 'honey' }, 'واللي يستاهل بس هو اللي يوصل بيتك.']
+            : ["We're not wholesalers.", { img: 'guide-point' }, 'We go to the palm, the hive and the press ourselves,', { img: 'dates' }, 'taste and sort by hand,', { img: 'honey' }, 'and only what deserves it reaches your home.']
+        }
+      />
 
       <section className="section container">
         <SecHead kicker={ar ? 'من فين تبدأ؟' : 'Where to start'} title={ar ? 'تسوّق حسب النوع' : 'Shop by kind'} />
